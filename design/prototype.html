@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibes prototype</title>
+<meta name="claude:search" content="A clickable prototype of Vibes, a social and dating platform built around the question What's your vibe now. You set your current vibe, see people nearby who share it, browse or create any vibe in their own words, send a spark with suggested icebreakers, chat, and join or host vibe plans that alert matching people nearby. Dark, glowing aura gradients with frosted glass panels, like a modern dating app such as Hinge, Bumble or Feeld.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE late-night social, sensual and warm, confident not explicit
+   IDEA a glowing city at night: everyone gives off a coloured aura, matching auras find each other
+   PICTURE your vibe as a large glowing orb, people as aura avatars with story rings
+   COLOUR near-black wine ground, aura gradients that shift with the chosen vibe, frosted glass panels, blush ink
+   TYPE Instrument Serif italic display + Inter Tight
+   LAYOUT laptop: hero composer with aura orb, then feed and "same vibe near you" side by side; phone: stacked, glass bottom nav */
+:root{color-scheme:dark;--bg:#0c0609;--ink:#fbeef0;--mute:#c4a9b0;--dim:#8f7a80;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--edge:rgba(255,255,255,.14);--a1:#ff3d6e;--a2:#7a1035;--hot:#ff4d7d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:auto}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+.aura{position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 25% 20%,color-mix(in srgb,var(--a1) 55%,transparent),transparent 70%),radial-gradient(45% 40% at 80% 30%,color-mix(in srgb,var(--a2) 70%,transparent),transparent 70%),radial-gradient(40% 40% at 50% 95%,color-mix(in srgb,var(--a1) 25%,transparent),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,3%) rotate(6deg) scale(1.05)}}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;margin:0;letter-spacing:-.01em}
+em{font-style:italic}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)}
+.nav{position:sticky;top:10px;z-index:15;margin:10px max(3vw,12px) 0;border-radius:999px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px}
+.logo{font:italic 30px/1 "Instrument Serif",serif;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--a1) 45%,var(--a2));box-shadow:0 0 14px var(--a1)}
+.tabs{display:flex;gap:2px}
+.tabs button{border:0;background:none;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600;color:var(--mute);white-space:nowrap;position:relative}
+.tabs button[aria-selected=true]{background:var(--glass2);color:var(--ink)}
+.tabs b{position:absolute;top:4px;right:6px;background:var(--hot);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.tabs b[hidden]{display:none}
+.me{width:44px;height:44px}
+main{max-width:1240px;margin:auto;padding:28px max(3vw,14px) 120px}
+.view[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;border-radius:32px;padding:clamp(20px,3.5vw,40px)}
+.hero h1{font-size:clamp(46px,7vw,92px);letter-spacing:-.025em}
+.hero h1 em{background:linear-gradient(90deg,#fff,var(--a1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kick{color:var(--mute);margin:12px 0 18px;max-width:46ch}
+.vchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.vchip{flex:none;scroll-snap-align:start;border:1px solid var(--edge);background:var(--glass);border-radius:999px;padding:10px 16px 10px 10px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.vchip i{width:22px;height:22px;border-radius:50%}
+.vchip[aria-pressed=true]{background:#fff;color:#160a0e;border-color:#fff}
+.compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px}
+.compose input{border:1px solid var(--edge);background:rgba(0,0,0,.25);border-radius:999px;padding:12px 18px;font-size:16px;min-height:48px}
+.seg{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.seg button{border:1px solid var(--edge);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{color:var(--ink);border-color:var(--a1);background:color-mix(in srgb,var(--a1) 20%,transparent)}
+.btn{border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-weight:700;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--a1) 40%,transparent);white-space:nowrap}
+.btn.ghost{background:var(--glass2);box-shadow:none;border:1px solid var(--edge)}
+.btn:active{transform:scale(.97)}
+.orbBox{display:grid;place-items:center;text-align:center;gap:14px}
+.orb{width:min(300px,62vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),var(--a1) 30%,var(--a2) 72%,#12060a);box-shadow:0 0 80px color-mix(in srgb,var(--a1) 55%,transparent),inset -20px -30px 60px rgba(0,0,0,.45);display:grid;place-items:center;padding:30px}
+.orb div{font:italic clamp(26px,3vw,36px)/1.05 "Instrument Serif",serif;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.orb small{display:block;font:500 14px/1.3 "Inter Tight",sans-serif;margin-top:8px;opacity:.9;font-style:normal}
+.reach{font-size:15px;color:var(--mute)}
+.reach b{color:var(--ink)}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px;margin:34px 0 14px}
+.sec h2{font-size:clamp(28px,3.4vw,40px)}
+.sec span{color:var(--dim);font-size:14px}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.story{flex:none;scroll-snap-align:start;border:0;background:none;display:grid;justify-items:center;gap:6px;width:80px;font-size:13px;color:var(--mute)}
+.ring{padding:3px;border-radius:50%;background:conic-gradient(from 200deg,var(--r1),var(--r2),var(--r1))}
+.ring.seen{background:var(--edge)}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;border:3px solid var(--bg);text-shadow:0 1px 6px rgba(0,0,0,.4);flex:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.spot{border-radius:28px;overflow:hidden;position:relative}
+.spotArt{height:340px;position:relative;display:flex;align-items:flex-end;padding:22px}
+.spotArt h3{font-size:44px}
+.spotArt .meta{font-size:15px;opacity:.95}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.35)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#5dffa8;box-shadow:0 0 8px #5dffa8}
+.spotBody{padding:18px 22px 22px;display:grid;gap:14px}
+.prompt{border-radius:18px;padding:14px 16px;background:var(--glass)}
+.prompt small{color:var(--dim);display:block;font-size:13px}
+.prompt p{margin:2px 0 0;font:italic 24px/1.2 "Instrument Serif",serif}
+.acts{display:flex;gap:14px;justify-content:center;align-items:center}
+.round{width:60px;height:60px;border-radius:50%;border:1px solid var(--edge);background:var(--glass2);font-size:22px;display:grid;place-items:center}
+.round.spark{width:72px;height:72px;background:linear-gradient(135deg,var(--a1),var(--a2));border:0;box-shadow:0 8px 30px color-mix(in srgb,var(--a1) 50%,transparent)}
+.side{display:grid;gap:14px;position:sticky;top:84px}
+.panel{border-radius:24px;padding:18px}
+.panel h3{font-size:28px;margin-bottom:4px}
+.panel .sub{color:var(--dim);font-size:14px;margin:0 0 10px}
+.person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--edge)}
+.person b{display:block}
+.person span{color:var(--mute);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{border:1px solid var(--edge);background:var(--glass2);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
+.mini.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.feed{display:grid;gap:14px}
+.post{border-radius:24px;padding:16px 18px}
+.post header{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.post header span{color:var(--dim);font-size:14px}
+.post p{margin:0 0 12px;font-size:17px}
+.tagv{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--glass2)}
+.post .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post .row .mini:first-of-type{margin-left:auto}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.plan{border-radius:24px;overflow:hidden}
+.plan .art{height:120px;padding:14px;display:flex;align-items:flex-end}
+.plan .art h3{font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.plan .info{padding:14px 16px 16px;display:grid;gap:8px}
+.plan .info span{color:var(--mute);font-size:14px}
+.faces{display:flex}.faces .av{margin-left:-10px}.faces .av:first-child{margin-left:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.form{display:grid;gap:14px}
+label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.form input,.form select{width:100%;border:1px solid var(--edge);background:rgba(0,0,0,.25);border-radius:16px;padding:12px 14px;font-size:16px}
+.form select option{background:#1b0d12}
+.form input[type=range]{accent-color:var(--hot);border:0;padding:0;background:none}
+.big{font:italic clamp(60px,8vw,96px)/1 "Instrument Serif",serif}
+.chats{display:grid;gap:10px}
+.chatRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:20px;padding:12px 14px;width:100%;text-align:left}
+.chatRow span{color:var(--mute);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer{position:fixed;inset:0;z-index:30;background:rgba(5,2,4,.55);display:flex;justify-content:flex-end}
+.drawer[hidden]{display:none}
+.sheet{width:min(480px,100%);height:100%;display:flex;flex-direction:column;background:rgba(22,9,14,.96);border-left:1px solid var(--edge)}
+.shead{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--edge)}
+.shead span{color:var(--mute);font-size:14px;display:block}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:none;font-size:18px;flex:none}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:grid;gap:10px;align-content:start}
+.m{max-width:80%;padding:10px 14px;border-radius:20px;background:var(--glass2);font-size:15px;justify-self:start}
+.m.me{justify-self:end;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.m.sys{justify-self:center;background:none;color:var(--dim);font-size:13px;text-align:center;max-width:100%}
+.ice{padding:0 16px 8px;display:flex;gap:8px;overflow-x:auto}
+.ice button{flex:none;border:1px dashed var(--a1);background:none;border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sendBar{display:flex;gap:8px;padding:12px 16px 18px;border-top:1px solid var(--edge)}
+.sendBar input{flex:1;border:1px solid var(--edge);background:rgba(0,0,0,.3);border-radius:999px;padding:12px 16px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:center;width:min(520px,calc(100% - 24px));background:rgba(34,13,20,.9);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}
+.toast p{margin:0;flex:1;font-size:15px}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.idea{border-radius:24px;padding:18px}
+.idea h3{font-size:26px;margin-bottom:6px}
+.idea p{margin:0;color:var(--mute);font-size:15px}
+.idea small{display:inline-block;margin-top:10px;font-size:13px;color:var(--a1);font-weight:600}
+.trend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.trend p{margin:0;padding:12px 0;border-top:1px solid var(--edge);color:var(--mute);font-size:15px}
+.trend b{color:var(--ink)}
+.note{font-size:13px;color:var(--dim);margin-top:18px}
+.note a{color:var(--mute)}
+.express{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 20px;margin-top:16px;align-items:end}
+.express label{margin-bottom:4px}
+.express input[type=range]{width:100%;accent-color:var(--a1);min-height:40px}
+.express .seg{margin-top:0}
+.srch{width:100%;border:1px solid var(--edge);background:rgba(0,0,0,.3);border-radius:999px;padding:14px 20px;font-size:18px;min-height:54px}
+.fam{margin-top:22px}
+.fam h3{font-size:30px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.fam h3 i{width:16px;height:16px;border-radius:50%}
+.vwrap{display:flex;flex-wrap:wrap;gap:8px}
+.vwrap .vchip small{color:var(--dim);font-weight:500;margin-left:2px}
+.vwrap .vchip[aria-pressed=true] small{color:#6b4a52}
+.create{margin-top:16px;border-radius:24px;padding:18px;display:grid;gap:12px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent}
+.sw button[aria-pressed=true]{border-color:#fff}
+.react{border:1px solid var(--edge);background:none;border-radius:999px;padding:6px 12px;min-height:36px;font-size:13px;color:var(--mute)}
+.react[aria-pressed=true]{color:#fff;border-color:var(--a1);background:color-mix(in srgb,var(--a1) 25%,transparent)}
+.chip-more{border-style:dashed!important}
+@media(max-width:980px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero,.grid,.two{grid-template-columns:minmax(0,1fr)}.side{position:static}.orb{width:min(240px,60vw)}.orbBox{order:-1}}
+@media(max-width:640px){.nav{position:fixed;top:auto;bottom:10px;left:0;right:0;justify-content:space-between;padding:6px}.logo,.me{display:none}.tabs{flex:1;justify-content:space-between}.tabs button{padding:10px 6px;font-size:13px}.express{grid-template-columns:minmax(0,1fr)}main{padding-top:18px}.ideas,.trend{grid-template-columns:minmax(0,1fr)}.compose{grid-template-columns:minmax(0,1fr)}.spotArt{height:280px}.spotArt h3{font-size:36px}.toast{bottom:84px}}
+@media(prefers-reduced-motion:reduce){.aura{animation:none}}
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+<nav class="nav glass">
+  <div class="logo"><i></i>vibes</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="now" aria-selected="true">Vibe now</button>
+    <button role="tab" data-v="explore" aria-selected="false">Explore</button>
+    <button role="tab" data-v="plans" aria-selected="false">Plans</button>
+    <button role="tab" data-v="chats" aria-selected="false">Chats<b id="chatN" hidden>0</b></button>
+    <button role="tab" data-v="ideas" aria-selected="false">Ideas</button>
+  </div>
+  <span class="me" id="meAv"></span>
+</nav>
+
+<main>
+<section class="view" id="v-now">
+  <div class="hero glass">
+    <div>
+      <h1>What's your <em>vibe</em> now?</h1>
+      <p class="kick">Any mood, any desire, in your own words. Set it for the next hour, tonight or the weekend, and people nearby who feel the same will see you glow.</p>
+      <div class="vchips" id="vchips" aria-label="Pick a vibe"></div>
+      <form class="compose" id="vform"><input id="vline" maxlength="80" aria-label="Say a little more" placeholder="Say a little more"><button class="btn">Set my vibe</button></form>
+      <div class="seg" id="seg"></div>
+      <div class="express">
+        <div><label for="energy">Energy: <b id="eLab" style="color:var(--ink)"></b></label><input type="range" id="energy" min="0" max="100" step="5"></div>
+        <div><label>Open to</label><div class="seg" id="openSeg"></div></div>
+      </div>
+    </div>
+    <div class="orbBox">
+      <div class="orb" id="orb"></div>
+      <div class="reach" id="reach"></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>Glowing right now</h2><span>Vibe stories from people near you</span></div>
+  <div class="stories" id="stories"></div>
+
+  <div class="grid">
+    <div>
+      <div class="sec"><h2>Vibe check</h2><span id="spotCount"></span></div>
+      <div class="spot glass" id="spot"></div>
+      <div class="sec"><h2>Around you</h2><span>Fresh vibes and plans</span></div>
+      <div class="feed" id="feed"></div>
+    </div>
+    <aside class="side">
+      <div class="sec"><h2>&nbsp;</h2></div>
+      <div class="panel glass"><h3>Same vibe, near you</h3><p class="sub" id="sameSub"></p><div id="same"></div></div>
+      <div class="panel glass"><h3>Tonight's plans</h3><p class="sub">Small groups, real places.</p><div id="tonight"></div></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-explore" hidden>
+  <div class="sec" style="margin-top:0"><h2>Every vibe has a place</h2><span>Search, browse, or create a vibe that doesn't exist yet</span></div>
+  <div class="panel glass"><label for="vsearch">Type any vibe</label><input id="vsearch" class="srch" autocomplete="off" placeholder="Try: poetry at midnight, sauna, karaoke, need a hug"><div id="vresults"></div></div>
+  <div id="families"></div>
+</section>
+
+<section class="view" id="v-plans" hidden>
+  <div class="sec" style="margin-top:0"><h2>Vibe plans</h2><span>Join one, or host your own and we'll alert people who share the vibe.</span></div>
+  <div class="plans" id="plans"></div>
+  <div class="sec"><h2>Host a plan</h2></div>
+  <div class="two">
+    <form class="panel glass form" id="pform">
+      <div><label for="pTitle">What's the plan?</label><input id="pTitle" maxlength="60" value="Rooftop sunset and natural wine"></div>
+      <div><label for="pVibe">Vibe</label><select id="pVibe"></select></div>
+      <div class="two" style="gap:12px"><div><label for="pWhen">When</label><select id="pWhen"><option>Tonight</option><option>Tomorrow</option><option>This weekend</option></select></div><div><label for="pSize">Group size</label><select id="pSize"><option value="2">Just two of us</option><option value="6" selected>Up to 6</option><option value="12">Up to 12</option></select></div></div>
+      <div><label for="pWhere">Where</label><input id="pWhere" maxlength="60" value="Lumen rooftop bar"></div>
+      <div><label for="pRad">Alert people within <span id="pRadV">3</span> km</label><input id="pRad" type="range" min="1" max="10" value="3"></div>
+      <button class="btn">Post and light it up</button>
+    </form>
+    <div class="panel glass" style="display:grid;gap:8px;align-content:start">
+      <h3>Who gets the glow</h3>
+      <div class="big" id="pN">0</div>
+      <p class="sub" id="pTxt" style="margin:0"></p>
+      <div class="faces" id="pFaces" style="margin-top:8px"></div>
+      <p class="note">Only people who set this vibe, or love it on their profile, inside your radius are alerted. The exact spot shows only after someone joins.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-chats" hidden>
+  <div class="sec" style="margin-top:0"><h2>Chats</h2><span>Sparks you sent and plans you joined</span></div>
+  <div class="chats" id="chats"></div>
+</section>
+
+<section class="view" id="v-ideas" hidden>
+  <div class="sec" style="margin-top:0"><h2>Where Vibes could go</h2><span>Ideas to grow it beyond this prototype</span></div>
+  <div class="ideas" id="ideas"></div>
+  <div class="sec"><h2>Design trends used here</h2></div>
+  <div class="panel glass">
+    <div class="trend">
+      <p><b>Frosted glass.</b> Translucent, blurred panels and a floating pill menu, the look Apple calls Liquid Glass that apps like TikTok and WhatsApp are adopting.</p>
+      <p><b>Living aura gradients.</b> Soft colour glows that drift slowly and change with your vibe, so the whole screen feels like a mood.</p>
+      <p><b>Expressive serif type.</b> Big italic headlines mixed with a clean sans. It feels editorial and a little intimate.</p>
+      <p><b>Story rings.</b> The familiar circle row from Instagram, here showing who is glowing right now.</p>
+      <p><b>Fewer swipes, more intention.</b> Dating apps are moving away from endless swiping toward prompts, shared intent and small groups. A spark comes with a reason to talk.</p>
+      <p><b>Dark, warm palette.</b> Near-black wine with blush and rose. Red and pink are linked with attraction and romance, and the dark ground keeps it sensual rather than loud.</p>
+    </div>
+    <p class="note">Reading: <a href="https://developer.apple.com/design/new-design-gallery-2026">Apple new design gallery</a> · <a href="https://muz.li/blog/whats-changing-in-mobile-app-design-ui-patterns-that-matter-in-2026/">Muzli on 2026 mobile patterns</a> · <a href="https://getstream.io/blog/dating-app-trends/">Stream on dating app trends</a> · <a href="https://www.trendhunter.com/trends/bumble-interface">Bumble's swipe-free redesign</a></p>
+  </div>
+  <p class="note">All people, messages and places in this prototype are made up. Nothing is sent anywhere.</p>
+</section>
+</main>
+
+<div class="drawer" id="drawer" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Chat"></div></div>
+<div class="toast glass" id="toast" hidden></div>
+
+<script>
+{
+const VIBES=[
+ {k:"wine",n:"Wine & deep talk",c:["#ff3d6e","#7a1035"]},
+ {k:"dance",n:"Dance tonight",c:["#ff7a3d","#b0174f"]},
+ {k:"coffee",n:"Slow coffee date",c:["#e9a36b","#6e2f22"]},
+ {k:"stars",n:"Stargazing",c:["#8f6bff","#1d1550"]},
+ {k:"adv",n:"Spontaneous adventure",c:["#ffae3d","#a8323e"]},
+ {k:"learn",n:"Learn something new",c:["#38d6c8","#233a7a"]},
+ {k:"food",n:"Late-night food",c:["#ffd166","#b73a2c"]},
+ {k:"art",n:"Gallery & art",c:["#f07cc4","#521d63"]}
+];
+const FAM={"Romance":["#ff3d6e","#7a1035"],"Night out":["#ff7a3d","#b0174f"],"Chill":["#8f6bff","#1d1550"],"Adventure":["#ffae3d","#a8323e"],"Learn & create":["#38d6c8","#233a7a"],"Food & drink":["#ffd166","#b73a2c"],"Wellness":["#7be0a0","#1f5c4a"],"Deep talk":["#6fa8ff","#2a1b5e"],"Play":["#ff8fd0","#5a1f6e"]};
+const FOF={wine:"Romance",dance:"Night out",coffee:"Romance",stars:"Chill",adv:"Adventure",learn:"Learn & create",food:"Food & drink",art:"Learn & create"};
+VIBES.forEach(v=>v.f=FOF[v.k]);
+[["Candlelit dinner","Romance"],["Slow dance in the kitchen","Romance"],["Love letters & poetry","Romance"],["Flirty and curious","Romance"],["Karaoke chaos","Night out"],["Live music","Night out"],["Rooftop drinks","Night out"],["Comedy club","Night out"],["Sunday reset","Chill"],["Movie night in","Chill"],["Rainy day reads","Chill"],["Lazy picnic","Chill"],["Sunrise hike","Adventure"],["Road trip","Adventure"],["Wild swimming","Adventure"],["Climbing","Adventure"],["Photo walk","Learn & create"],["Write together","Learn & create"],["Jam session","Learn & create"],["Language swap","Learn & create"],["Cook together","Food & drink"],["Street food hunt","Food & drink"],["Cocktail making","Food & drink"],["Yoga & breathe","Wellness"],["Run club","Wellness"],["Sauna & cold plunge","Wellness"],["Meditation","Wellness"],["Talk about life","Deep talk"],["Philosophy at 2 AM","Deep talk"],["Need a listener","Deep talk"],["Dreams & big plans","Deep talk"],["Board games","Play"],["Gaming duo","Play"],["Pickup football","Play"],["Arcade night","Play"]].forEach(([n,f],i)=>VIBES.push({k:"x"+i,n,f,c:FAM[f]}));
+const ALLV=()=>VIBES.concat(S.custom||[]);
+const V=k=>ALLV().find(v=>v.k===k)||VIBES[0];
+const hash=s=>{let x=7;for(const ch of s)x=(x*31+ch.charCodeAt(0))%9973;return x};
+const ELAB=e=>e<25?"Calm":e<50?"Easy-going":e<75?"Playful":"Wild";
+const OPEN=["Date","Friends","Group","Anything"];
+const PEOPLE=[
+ {id:1,n:"Ana",a:27,km:1.2,v:"wine",ver:1,live:1,line:"Found a tiny bar with candles and old jazz. Need a co-conspirator.",pq:"The way to win me over is",pa:"a book recommendation I didn't see coming."},
+ {id:2,n:"Rohan",a:29,km:0.8,v:"dance",ver:1,live:1,line:"Salsa social at 9. I lead badly, but with confidence.",pq:"My most irrational fear",pa:"a dance floor with nobody on it."},
+ {id:3,n:"Mira",a:25,km:2.4,v:"stars",ver:1,live:0,line:"Clear skies tonight. Driving out of the city lights at 10.",pq:"Together we could",pa:"name a constellation after a bad first date."},
+ {id:4,n:"Leo",a:31,km:1.9,v:"wine",ver:0,live:1,line:"Natural wine, long conversation, phones face down.",pq:"I'm looking for",pa:"someone who asks the second question."},
+ {id:5,n:"Isha",a:26,km:3.1,v:"art",ver:1,live:1,line:"New light installation opens at 7. Who's coming?",pq:"A perfect Sunday",pa:"gallery, then dumplings, then a nap I don't apologise for."},
+ {id:6,n:"Sam",a:28,km:0.5,v:"coffee",ver:1,live:0,line:"Pour-over and people watching, window seat saved.",pq:"Green flags I look for",pa:"kind to waiters, curious about everything."},
+ {id:7,n:"Zara",a:30,km:2.0,v:"wine",ver:1,live:1,line:"Wine tasting for two. I'll bring the opinions.",pq:"Don't hate me if I",pa:"ask about your childhood on the first glass."},
+ {id:8,n:"Kai",a:27,km:4.2,v:"adv",ver:1,live:1,line:"Night kayak, glowing water. Two spots left.",pq:"I'll know it's a vibe if",pa:"you say yes before I finish the sentence."},
+ {id:9,n:"Noor",a:24,km:1.5,v:"food",ver:0,live:1,line:"Midnight ramen crawl. Spice tolerance will be tested.",pq:"I geek out on",pa:"broth. Ask me anything."},
+ {id:10,n:"Theo",a:33,km:2.7,v:"learn",ver:1,live:0,line:"Beginner pottery night, aprons and terrible bowls guaranteed.",pq:"Teach me",pa:"anything you're quietly obsessed with."},
+ {id:11,n:"Lena",a:29,km:3.4,v:"dance",ver:1,live:1,line:"Disco house till late. Glitter optional, joy mandatory.",pq:"My love language",pa:"sending you the song that's stuck in my head."},
+ {id:12,n:"Dev",a:30,km:1.1,v:"stars",ver:1,live:1,line:"Telescope on the roof. Saturn is out tonight.",pq:"The key to my heart",pa:"patience, and a thermos of hot chocolate."}
+];
+[[30,"Date"],[80,"Anything"],[20,"Date"],[35,"Date"],[55,"Group"],[15,"Friends"],[60,"Date"],[90,"Group"],[70,"Anything"],[45,"Friends"],[95,"Group"],[25,"Date"]].forEach(([e,o],i)=>{PEOPLE[i].e=e;PEOPLE[i].o=o});
+const PLANS=[
+ {id:101,t:"Candlelit wine & jazz",v:"wine",w:"Tonight, 8:30 PM",p:"Velvet Room",km:1.3,max:6,host:1,g:[4,7]},
+ {id:102,t:"Salsa social for beginners",v:"dance",w:"Tonight, 9:00 PM",p:"Casa Ritmo",km:0.9,max:20,host:2,g:[11,9,5,6]},
+ {id:103,t:"Rooftop stargazing",v:"stars",w:"Tonight, 10:30 PM",p:"Hilltop roof",km:2.6,max:8,host:12,g:[3]},
+ {id:104,t:"Night kayak, glowing water",v:"adv",w:"Saturday, 9:00 PM",p:"Harbour boathouse",km:4.2,max:6,host:8,g:[2,11]},
+ {id:105,t:"Ramen crawl, three stops",v:"food",w:"Tomorrow, 11:00 PM",p:"Market Lane",km:1.5,max:6,host:9,g:[6]},
+ {id:106,t:"Light installation opening",v:"art",w:"Tomorrow, 7:00 PM",p:"Foundry Gallery",km:3.1,max:30,host:5,g:[10,1,12]}
+];
+const IDEAS=[
+ ["Vibe now status","Set a mood for the next hour, tonight or the weekend. It expires on its own, so the app always feels live.","Core"],
+ ["Sparks with a reason","Instead of a like, you send a spark tied to their vibe or prompt, with suggested icebreakers so nobody opens with hey.","Connection"],
+ ["Plus-one plans","Host a plan for exactly two people. A date without the pressure of calling it a date.","Dating"],
+ ["Group first, then one-to-one","Meet in a small group plan first and unlock private chat afterwards. Safer and less awkward.","Safety"],
+ ["Verified glow","A short selfie video check gives a verified badge. Unverified people can browse but cannot host.","Safety"],
+ ["Share my night","One tap shares your plan, place and time with a trusted friend, with a check-in reminder.","Safety"],
+ ["Vibe match score","Shows how much two people overlap across the vibes they set over time, not just looks.","Connection"],
+ ["Voice notes on profiles","Ten seconds of your voice answering a prompt. Warmer than text, harder to fake.","Connection"],
+ ["Venue partners","Bars, galleries and studios post plans and offer perks to people who arrive through Vibes. A clear way to earn money.","Business"],
+ ["Vibes+ membership","See who sparked you, host bigger plans, and set your vibe in another city before you travel.","Business"],
+ ["Weekly vibe drop","Each Thursday the app suggests three weekend plans from people who match you.","Growth"],
+ ["Vibe in your own words","Anyone can type a vibe that doesn't exist yet. In the real app, AI would read it and match it with similar vibes, so even niche desires find people.","Core"],
+ ["Vibe trends","See which vibes are rising in your city tonight, like a live mood map of the neighbourhood.","Growth"],
+ ["Launch in one city","Start with one city and a few vibes so every alert has real people behind it.","Growth"]
+];
+const ICE={wine:["Red, white or orange wine? Defend your answer","Best conversation you've had over a glass?","Candles and jazz, or a loud bar and big laughs?"],dance:["What song gets you on the floor instantly?","Lead, follow, or wild improvisation?","Rate your dance skills, 1 to disco legend"],coffee:["Window seat or corner table?","What's your order, and what does it say about you?","Best café you've ever stumbled into?"],stars:["Know any constellations, or shall we invent some?","Ever seen a shooting star? What did you wish?","Hot chocolate or something stronger on a cold roof?"],adv:["Most spontaneous thing you've ever said yes to?","Glowing water. Have you seen it before?","Sunrise or midnight adventures?"],food:["Spice tolerance, honestly, out of 10?","The one dish you'd cross the city for","Ramen, tacos or dumplings at midnight?"],art:["Last thing you saw that stopped you in your tracks?","Do you read the little wall labels or skip them?","If you could live inside one painting, which one?"],learn:["What are you quietly obsessed with lately?","Best thing someone ever taught you?","Would you rather be good at it, or have fun being bad?"]};
+const KEY="vibes-proto-v3";
+const fresh=()=>({custom:[],energy:40,open:"Date",react:{},vibe:"wine",line:"Looking for a cosy wine bar and someone who asks good questions",until:"Tonight",set:true,sparked:[],passed:[],joined:[],mine:[],chats:{},unread:0,seenStory:[],toasted:false});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const P=id=>PEOPLE.find(p=>p.id===id);
+const av=(p,sz)=>{const v=V(p.v);return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.6),${v.c[0]} 38%,${v.c[1]})">${esc(p.n[0])}</span>`};
+const sameN=()=>PEOPLE.filter(p=>p.v===S.vibe).length;
+const simPeople=()=>PEOPLE.filter(p=>p.v!==S.vibe&&V(p.v).f===V(S.vibe).f);
+const vcount=v=>PEOPLE.filter(p=>p.v===v.k).length+(v.custom?1:3+hash(v.n)%58);
+const chip=v=>`<button class="vchip" data-vibe="${v.k}" aria-pressed="${S.vibe===v.k}"><i style="background:radial-gradient(circle at 30% 30%,#fff,${v.c[0]} 45%,${v.c[1]})"></i>${esc(v.n)}<small>${vcount(v)}</small></button>`;
+
+function applyAura(){const v=V(S.vibe),r=document.documentElement.style;r.setProperty("--a1",v.c[0]);r.setProperty("--a2",v.c[1])}
+function renderHero(){
+ const top=VIBES.slice(0,8).concat(S.custom);if(!top.some(v=>v.k===S.vibe))top.unshift(V(S.vibe));
+ $("vchips").innerHTML=top.map(v=>`<button class="vchip" data-vibe="${v.k}" aria-pressed="${S.vibe===v.k}"><i style="background:radial-gradient(circle at 30% 30%,#fff,${v.c[0]} 45%,${v.c[1]})"></i>${esc(v.n)}</button>`).join("")+`<button class="vchip chip-more" data-goexplore><i style="background:var(--glass2);display:grid;place-items:center;font-style:normal">+</i>Any vibe</button>`;
+ if(document.activeElement!==$("energy"))$("energy").value=S.energy;$("eLab").textContent=ELAB(S.energy);
+ $("openSeg").innerHTML=OPEN.map(o=>`<button type="button" data-opento="${o}" aria-pressed="${S.open===o}">${o}</button>`).join("");
+ $("seg").innerHTML=["Next hour","Tonight","This weekend"].map(u=>`<button type="button" data-until="${u}" aria-pressed="${S.until===u}">${u}</button>`).join("");
+ if(document.activeElement!==$("vline"))$("vline").value=S.line;
+ const near=40+S.vibe.length*9;
+ $("orb").innerHTML=`<div>${esc(V(S.vibe).n)}<small>${S.set?"Glowing":"Not set yet"} · ${esc(S.until.toLowerCase())}<br>${ELAB(S.energy)} · open to ${esc(S.open.toLowerCase())}</small></div>`;
+ $("reach").innerHTML=S.set?`Visible to <b>${near} people</b> within 5 km. <b>${sameN()}</b> share this vibe${simPeople().length?`, <b>${simPeople().length}</b> more feel something close`:""}.`:`Add a line if you like, then press <b>Set my vibe</b> to start glowing.`;
+ $("meAv").innerHTML=av({n:"You",v:S.vibe},44);
+}
+function renderStories(){
+ const order=[...PEOPLE].sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe)||b.live-a.live);
+ $("stories").innerHTML=order.map(p=>{const v=V(p.v);return `<button class="story" data-open="${p.id}"><span class="ring${S.seenStory.includes(p.id)?" seen":""}" style="--r1:${v.c[0]};--r2:${v.c[1]}">${av(p,66)}</span>${esc(p.n)}</button>`}).join("");
+}
+const queue=()=>PEOPLE.filter(p=>!S.passed.includes(p.id)&&!S.sparked.includes(p.id)).sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe)||a.km-b.km);
+function renderSpot(){
+ const q=queue();$("spotCount").textContent=q.length?`${q.length} people to meet`:"";
+ if(!q.length){$("spot").innerHTML=`<div class="spotBody"><div class="prompt"><p>You've seen everyone glowing near you.</p><small>Change your vibe or check back tonight.</small></div><button class="btn ghost" data-reset-spot>Start over</button></div>`;return}
+ const p=q[0],v=V(p.v),same=p.v===S.vibe;
+ $("spot").innerHTML=`<div class="spotArt" style="background:radial-gradient(120% 90% at 25% 15%,rgba(255,255,255,.35),${v.c[0]} 35%,${v.c[1]} 75%,#12060a)"><div style="display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">${p.live?`<span class="badge live">Glowing now</span>`:""}${p.ver?`<span class="badge">✓ Verified</span>`:""}${same?`<span class="badge">Same vibe as you</span>`:""}<span class="badge">${ELAB(p.e)} · open to ${p.o.toLowerCase()}</span></div><h3>${esc(p.n)}, ${p.a}</h3><div class="meta">${esc(v.n)} · ${p.km.toFixed(1)} km away</div></div></div>
+ <div class="spotBody"><p style="margin:0;font-size:17px">“${esc(p.line)}”</p><div class="prompt"><small>${esc(p.pq)}</small><p>${esc(p.pa)}</p></div>
+ <div class="acts"><button class="round" data-pass="${p.id}" aria-label="Not now">✕</button><button class="round spark" data-spark="${p.id}" aria-label="Send a spark"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></button><button class="round" data-open="${p.id}" aria-label="Message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></div>`;
+}
+function renderSide(){
+ const s=PEOPLE.filter(p=>p.v===S.vibe).sort((a,b)=>a.km-b.km);
+ $("sameSub").textContent=`${s.length} people feel “${V(S.vibe).n.toLowerCase()}” within 5 km.`;
+ $("same").innerHTML=s.length?s.map(p=>`<div class="person">${av(p,44)}<div><b>${esc(p.n)}, ${p.a}${p.live?" · now":""}</b><span>${p.km.toFixed(1)} km · ${esc(p.line)}</span></div><button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button></div>`).join(""):`<p class="sub">Nobody with exactly this vibe yet. You're the first to glow.</p>`;
+ const sim=simPeople().slice(0,4);if(sim.length)$("same").innerHTML+=`<p class="sub" style="margin:14px 0 4px">Close to your vibe (${esc(V(S.vibe).f)})</p>`+sim.map(p=>`<div class="person">${av(p,44)}<div><b>${esc(p.n)}, ${p.a}</b><span>${esc(V(p.v).n)} · ${p.km.toFixed(1)} km</span></div><button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button></div>`).join("");
+ const t=S.mine.concat(PLANS).filter(x=>x.w.startsWith("Tonight")).slice(0,3);
+ $("tonight").innerHTML=t.map(x=>`<div class="person">${av({n:x.t,v:x.v},40)}<div><b>${esc(x.t)}</b><span>${esc(x.w.replace("Tonight, ",""))} · ${x.km.toFixed(1)} km</span></div>${x.host===0?`<span class="mini on">Hosting</span>`:`<button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join"}</button>`}</div>`).join("");
+}
+const going=x=>x.g.length+(x.host?1:0)+(S.joined.includes(x.id)?1:0)+(x.host===0?1:0);
+function post(p){const v=V(p.v);return `<article class="post glass"><header>${av(p,44)}<div><b>${esc(p.n)}</b>${p.ver?" ✓":""}<span> · ${p.km.toFixed(1)} km · ${p.live?"glowing now":"earlier today"}</span></div></header><p>${esc(p.line)}</p><div class="row" style="margin-bottom:10px"><span class="tagv"><i style="width:10px;height:10px;border-radius:50%;background:${v.c[0]}"></i>${esc(v.n)}</span><span class="tagv">${ELAB(p.e)} · open to ${p.o.toLowerCase()}</span></div><div class="row">${[["same","Same vibe"],["curious","Curious"],["moved","This moved me"]].map(([k,l])=>{const on=S.react[p.id]===k;return `<button class="react" data-react="${p.id}:${k}" aria-pressed="${on}">${l} ${2+hash(p.n+k)%23+(on?1:0)}</button>`}).join("")}<button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button><button class="mini" data-open="${p.id}">Message</button></div></article>`}
+function planPost(x){const v=V(x.v),h=P(x.host);return `<article class="post glass" style="background:linear-gradient(135deg,color-mix(in srgb,${v.c[0]} 30%,transparent),color-mix(in srgb,${v.c[1]} 35%,transparent))"><header>${av(h,44)}<div><b>${esc(h.n)}</b> is hosting<span> · ${esc(x.w)}</span></div></header><p style="font:italic 30px/1.1 'Instrument Serif',serif">${esc(x.t)}</p><div class="row"><span class="tagv">${esc(x.p)} · ${x.km.toFixed(1)} km</span><span class="tagv">${going(x)} of ${x.max} going</span><button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join plan"}</button></div></article>`}
+function renderFeed(){
+ const ppl=[...PEOPLE].sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe)||a.km-b.km).slice(0,6);
+ const pl=[...PLANS].sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe));
+ const items=[];ppl.forEach((p,i)=>{items.push(post(p));if(i%2===1&&pl[i>>1])items.push(planPost(pl[i>>1]))});
+ $("feed").innerHTML=items.join("");
+}
+function renderPlans(){
+ $("plans").innerHTML=S.mine.concat(PLANS).map(x=>{const v=V(x.v),mine=x.host===0;
+  return `<div class="plan glass"><div class="art" style="background:radial-gradient(120% 120% at 20% 10%,rgba(255,255,255,.3),${v.c[0]} 40%,${v.c[1]})"><h3>${esc(x.t)}</h3></div><div class="info"><span>${esc(v.n)} · ${esc(x.w)}</span><span>${esc(x.p)} · ${x.km.toFixed(1)} km · ${mine?"hosted by you":"hosted by "+esc(P(x.host).n)}</span><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="faces">${mine?"":av(P(x.host),34)}${x.g.slice(0,4).map(id=>av(P(id),34)).join("")}</div><span>${going(x)} of ${x.max}</span>${mine?`<span class="mini on">Hosting</span>`:`<button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join"}</button>`}</div></div></div>`}).join("");
+}
+function reach(){
+ const k=$("pVibe").value,r=+$("pRad").value;$("pRadV").textContent=r;
+ const n=Math.round((14+k.length*4)*r*.85);$("pN").textContent=n;
+ $("pTxt").textContent=`people feeling “${V(k).n.toLowerCase()}” within ${r} km would see your plan light up.`;
+ $("pFaces").innerHTML=PEOPLE.filter(p=>p.v===k).concat(PEOPLE.filter(p=>p.v!==k)).slice(0,7).map(p=>av(p,38)).join("");
+}
+function renderChats(){
+ const ids=Object.keys(S.chats).map(Number).filter(P);
+ $("chats").innerHTML=ids.length?ids.reverse().map(id=>{const p=P(id),m=S.chats[id],last=m[m.length-1];return `<button class="chatRow glass" data-open="${id}">${av(p,52)}<div><b>${esc(p.n)}</b><span>${esc(last[1])}</span></div><span class="tagv">${esc(V(p.v).n)}</span></button>`}).join(""):`<div class="panel glass"><h3>No chats yet</h3><p class="sub">Send a spark from Vibe now and your conversations land here.</p></div>`;
+ $("chatN").hidden=!S.unread;$("chatN").textContent=S.unread;
+}
+function renderIdeas(){$("ideas").innerHTML=IDEAS.map(([t,d,g])=>`<div class="idea glass"><h3>${esc(t)}</h3><p>${esc(d)}</p><small>${esc(g)}</small></div>`).join("")}
+function renderExplore(){
+ const q=$("vsearch").value.trim(),ql=q.toLowerCase(),tok=ql.split(/[^a-z0-9]+/).filter(w=>w.length>2);
+ let r="";
+ if(q){const m=ALLV().filter(v=>{const n=v.n.toLowerCase();return n.includes(ql)||tok.some(w=>n.includes(w))||v.f.toLowerCase().includes(ql)});
+  const exact=m.some(v=>v.n.toLowerCase()===ql);
+  r+=m.length?`<p class="sub" style="margin:14px 0 8px">${m.length} matching vibe${m.length>1?"s":""}</p><div class="vwrap">${m.map(chip).join("")}</div>`:`<p class="sub" style="margin:14px 0 0">No one has named this vibe yet. Make it yours.</p>`;
+  if(!exact){const f=m[0]?m[0].f:"Deep talk";r+=`<form class="create glass" id="cvform"><b style="font-size:17px">Create “${esc(q)}” as a new vibe</b><div class="two" style="gap:12px"><div><label for="cvName">Name it</label><input id="cvName" class="srch" style="font-size:16px;padding:10px 16px;min-height:44px" maxlength="40" value="${esc(q)}"></div><div><label for="cvFam">Closest family, so we can match you</label><select id="cvFam" class="srch" style="font-size:16px;padding:10px 16px;min-height:44px">${Object.keys(FAM).map(k=>`<option${k===f?" selected":""}>${esc(k)}</option>`).join("")}</select></div></div><div><label>Its colour</label><div class="sw" id="cvSw">${Object.entries(FAM).map(([k,c],i)=>`<button type="button" data-sw="${i}" aria-pressed="${k===f}" aria-label="${esc(k)} colour" style="background:radial-gradient(circle at 30% 30%,#fff,${c[0]} 45%,${c[1]})"></button>`).join("")}</div></div><button class="btn" style="justify-self:start">Create and glow with it</button></form>`}
+ }
+ $("vresults").innerHTML=r;
+ const fams=Object.keys(FAM).map(f=>[f,ALLV().filter(v=>v.f===f)]);
+ const mine=(S.custom||[]);
+ $("families").innerHTML=(mine.length?`<div class="fam"><h3><i style="background:var(--a1)"></i>Vibes you created</h3><div class="vwrap">${mine.map(chip).join("")}</div></div>`:"")+fams.map(([f,vs])=>`<div class="fam"><h3><i style="background:radial-gradient(circle at 30% 30%,#fff,${FAM[f][0]} 45%,${FAM[f][1]})"></i>${esc(f)}</h3><div class="vwrap">${vs.map(chip).join("")}</div></div>`).join("");
+}
+function fillPlanVibes(){const cur=$("pVibe").value;$("pVibe").innerHTML=Object.keys(FAM).map(f=>`<optgroup label="${esc(f)}">${ALLV().filter(v=>v.f===f).map(v=>`<option value="${v.k}">${esc(v.n)}</option>`).join("")}</optgroup>`).join("");if(cur)$("pVibe").value=cur}
+function all(){applyAura();renderExplore();renderHero();renderStories();renderSpot();renderSide();renderFeed();renderPlans();renderChats()}
+
+let openId=null;
+function openChat(id){
+ const p=P(id);if(!p)return;openId=id;
+ if(!S.seenStory.includes(id))S.seenStory.push(id);
+ S.chats[id]=S.chats[id]||[["sys",`You and ${p.n} are ${p.km.toFixed(1)} km apart. ${p.n} is feeling ${V(p.v).n.toLowerCase()}.`]];
+ S.unread=0;save();renderChats();renderStories();
+ const ice=ICE[p.v]||ICE.wine;
+ $("sheet").innerHTML=`<div class="shead">${av(p,44)}<div><b>${esc(p.n)}, ${p.a}${p.ver?" ✓":""}</b><span>${esc(V(p.v).n)} · ${p.live?"glowing now":"seen today"}</span></div><button class="x" data-x aria-label="Close">✕</button></div>
+ <div class="msgs" id="msgs">${S.chats[id].map(([w,t])=>`<div class="m ${w==="me"?"me":w==="sys"?"sys":""}">${esc(t)}</div>`).join("")}</div>
+ <div class="ice" aria-label="Icebreakers">${ice.map(t=>`<button type="button" data-ice="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+ <form class="sendBar" data-chat="${id}"><input id="msgIn" placeholder="Write something warm" aria-label="Message" autocomplete="off"><button class="btn">Send</button></form>`;
+ $("drawer").hidden=false;const m=$("msgs");m.scrollTop=m.scrollHeight;
+}
+const REPLIES=["Okay, I like where this is going.","Ha, good question. Tell me yours first.","Same vibe for sure. Are you free around 9?","You just made my evening. Where should we meet?"];
+function send(id,t){
+ const p=P(id);S.chats[id].push(["me",t]);save();openChat(id);$("msgIn").focus();
+ setTimeout(()=>{const r=REPLIES[S.chats[id].length%REPLIES.length];S.chats[id].push([p.n,r]);
+  const visible=!$("drawer").hidden&&openId===id;
+  if(!visible){S.unread++;toastMsg(`<b>${esc(p.n)}</b>: ${esc(r)}`,"Reply",()=>openChat(id))}
+  save();renderChats();if(visible)openChat(id)},1600);
+}
+let tt;
+function toastMsg(html,btn,act){const t=$("toast");t.innerHTML=`<p>${html}</p>${btn?`<button class="btn" data-go style="min-height:40px;padding:8px 16px">${btn}</button>`:""}`;t.hidden=false;clearTimeout(tt);if(act)t.querySelector("[data-go]").onclick=()=>{t.hidden=true;act()};tt=setTimeout(()=>{t.hidden=true},7000)}
+function show(v){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>{s.hidden=s.id!=="v-"+v});scrollTo({top:0})}
+const closeD=()=>{$("drawer").hidden=true;openId=null};
+
+document.addEventListener("click",e=>{
+ const t=e.target,g=s=>t.closest(s);let b;
+ if(b=g(".tabs button"))return show(b.dataset.v);
+ if(b=g("[data-vibe]")){const ex=!!g("#v-explore");S.vibe=b.dataset.vibe;S.set=ex;save();all();if(ex){show("now");toastMsg(`You're glowing: <b>${esc(V(S.vibe).n)}</b>. ${sameN()} people share it, ${simPeople().length} feel something close.`)}return}
+ if(g("[data-goexplore]")){show("explore");return $("vsearch").focus()}
+ if(b=g("[data-opento]")){S.open=b.dataset.opento;save();return renderHero()}
+ if(b=g("[data-react]")){const[id,k]=b.dataset.react.split(":");S.react[id]=S.react[id]===k?null:k;save();return renderFeed()}
+ if(b=g("[data-sw]")){document.querySelectorAll("[data-sw]").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+ if(b=g("[data-until]")){S.until=b.dataset.until;save();return renderHero()}
+ if(b=g("[data-spark]")){const id=+b.dataset.spark,p=P(id);if(!S.sparked.includes(id)){S.sparked.push(id);S.chats[id]=S.chats[id]||[["sys",`You sparked ${p.n}'s vibe: “${p.line}”`]];save();all();toastMsg(`Spark sent to <b>${esc(p.n)}</b>. Pick an icebreaker to make it count.`,"Say something",()=>openChat(id))}else openChat(id);return}
+ if(b=g("[data-pass]")){S.passed.push(+b.dataset.pass);save();return renderSpot()}
+ if(g("[data-reset-spot]")){S.passed=[];save();return renderSpot()}
+ if(b=g("[data-join]")){const id=+b.dataset.join;S.joined=S.joined.includes(id)?S.joined.filter(x=>x!==id):[...S.joined,id];save();all();if(S.joined.includes(id)){const x=PLANS.find(p=>p.id===id);if(x)toastMsg(`You're going to <b>${esc(x.t)}</b>. The group chat and exact spot unlock an hour before.`)}return}
+ if(b=g("[data-open]"))return openChat(+b.dataset.open);
+ if(b=g("[data-ice]")){$("msgIn").value=b.dataset.ice;return $("msgIn").focus()}
+ if(g("[data-x]")||t===$("drawer"))return closeD();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
+document.addEventListener("submit",e=>{
+ e.preventDefault();const f=e.target;
+ if(f.id==="vform"){S.line=$("vline").value.trim()||S.line;S.set=true;save();all();toastMsg(`You're glowing: <b>${esc(V(S.vibe).n)}</b>, ${esc(S.until.toLowerCase())}. ${sameN()} people nearby share it.`);return}
+ if(f.id==="cvform"){const n=$("cvName").value.trim();if(!n)return;const fam=$("cvFam").value,sw=document.querySelector("[data-sw][aria-pressed=true]"),c=Object.values(FAM)[sw?+sw.dataset.sw:0];const v={k:"c"+Date.now(),n,f:fam,c,custom:1};S.custom.push(v);S.vibe=v.k;S.set=true;save();$("vsearch").value="";fillPlanVibes();all();show("now");toastMsg(`You created <b>${esc(n)}</b> and you're glowing with it. ${simPeople().length} people nearby feel something close.`);return}
+ if(f.dataset.chat){const v=$("msgIn").value.trim();if(v)send(+f.dataset.chat,v);return}
+ if(f.id==="pform"){const w=$("pWhen").value,x={id:Date.now(),t:$("pTitle").value.trim()||"Untitled plan",v:$("pVibe").value,w:w==="Tonight"?"Tonight, 8:00 PM":w,p:$("pWhere").value.trim()||"Secret spot",km:0.6,max:+$("pSize").value,host:0,g:[]};S.mine.unshift(x);save();all();scrollTo({top:0,behavior:"smooth"});toastMsg(`Posted. <b>${esc($("pN").textContent)}</b> people nearby just saw it light up.`)}
+});
+fillPlanVibes();
+$("vsearch").addEventListener("input",renderExplore);
+$("energy").addEventListener("input",e=>{S.energy=+e.target.value;save();renderHero()});
+["pVibe","pRad"].forEach(id=>$(id).addEventListener("input",reach));
+renderIdeas();all();reach();
+if(!S.toasted)setTimeout(()=>{S.toasted=true;save();const p=P(7);toastMsg(`<b>${esc(p.n)}</b>, ${p.km.toFixed(1)} km away, just set <b>${esc(V(p.v).n)}</b>. Same vibe as you.`,"Say hi",()=>openChat(7))},5000);
+}
+</script>
+</body>
+</html>
