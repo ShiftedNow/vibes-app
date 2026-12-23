@@ -25,7 +25,8 @@ export function SparkButton({ person, vibe, relationship, size = "md", className
   if (relationship === "self") return null;
   if (relationship === "connected") return <Button asChild variant="dark" size={size} className={className}><Link href="/sparks">Connected</Link></Button>;
   if (relationship === "spark_sent") return <Button variant="outline" size={size} disabled className={className}>Spark sent</Button>;
-  if (relationship === "spark_received") return <Button asChild size={size} className={className}><Link href="/sparks">Answer their spark</Link></Button>;
+  // Their spark can land while you are still writing yours. Keep the sheet: sending connects you both.
+  if (relationship === "spark_received" && !open) return <Button asChild size={size} className={className}><Link href="/sparks">Answer their spark</Link></Button>;
   return <><Button size={size} className={className} onClick={() => setOpen(true)}><Star className="size-4.5" />Send a spark</Button><SparkSheet person={person} vibe={vibe} open={open} onOpenChange={setOpen} onSent={onSent} /></>;
 }
 

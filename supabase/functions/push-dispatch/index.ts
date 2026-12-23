@@ -1,11 +1,9 @@
 // Sends queued notifications to phones through Expo's push service.
 // The database calls this every 10 seconds when something is waiting (private.dispatch_push).
-import { createClient } from "jsr:@supabase/supabase-js@2";
-
 type Push = { to: string; title: string; body: string; data: Record<string, unknown> };
 type Ticket = { status: "ok" | "error"; message?: string; details?: { error?: string } };
 
-const EXPO_URL = Deno.env.get("EXPO_PUSH_URL") ?? "https://exp.host/--/api/v2/push/send";
+const EXPO_URL = Deno.env.get("EXPO_PUSH_URL") || "https://exp.host/--/api/v2/push/send";
 const same = (a: string, b: string) => { // constant time
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
   let d = x.length ^ y.length;
@@ -13,16 +11,27 @@ const same = (a: string, b: string) => { // constant time
   return d === 0;
 };
 
+/** Runs a database function as the service role. Two calls do not need a client library. */
+async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/${fn}`, {
+    method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(args),
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`${fn}: ${text}`);
+  return (text ? JSON.parse(text) : null) as T;
+}
+
 Deno.serve(async (req) => {
   const secret = Deno.env.get("PUSH_DISPATCH_SECRET");
   if (!secret) return Response.json({ error: "PUSH_DISPATCH_SECRET is not set" }, { status: 500 });
   if (req.method !== "POST" || !same(req.headers.get("x-push-secret") ?? "", secret)) return Response.json({ error: "Not allowed" }, { status: 401 });
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data, error } = await db.rpc("claim_push_batch", { p_limit: 200 });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  let queue: Push[];
+  try { queue = await rpc<Push[]>("claim_push_batch", { p_limit: 200 }); }
+  catch (e) { console.error(e); return Response.json({ error: "Could not read the queue" }, { status: 500 }); }
 
-  const queue = data as Push[], gone: string[] = [];
+  const gone: string[] = [];
   let sent = 0, failed = 0;
   for (let i = 0; i < queue.length; i += 100) { // Expo takes 100 at a time
     const batch = queue.slice(i, i + 100);
@@ -40,6 +49,6 @@ Deno.serve(async (req) => {
       });
     } catch (e) { failed += batch.length; console.error("Expo push failed", e instanceof Error ? e.message : e); }
   }
-  if (gone.length) await db.rpc("drop_device_tokens", { p_tokens: gone });
+  if (gone.length) await rpc("drop_device_tokens", { p_tokens: gone });
   return Response.json({ sent, failed, removed: gone.length });
 });

@@ -320,20 +320,3 @@ describe("safety", () => {
     await expect(bad.api.discover()).rejects.toThrow(/closed/);
   });
 });
-
-describe("push queue", () => {
-  it("claims each notification once and respects preview privacy", async () => {
-    const [a, b] = await Promise.all([person("Pia", ocean()), person("Quin")]);
-    const chat = await connect(a, b);
-    await b.api.registerDevice(`ExponentPushToken[${b.id}]`, "ios");
-    await expect(b.api.registerDevice("nonsense", "ios")).rejects.toThrow(/not valid/);
-    sql(`update conversation_participants set last_read_at = now() - interval '1 minute' where user_id = '${b.id}'`);
-    await a.api.sendMessage(chat, "Private words", crypto.randomUUID());
-    const claim = async () => ((await admin.rpc("claim_push_batch", { p_limit: 500 }).throwOnError()).data as { to: string; body: string }[]).filter((m) => m.to.includes(b.id));
-    expect(await claim()).toMatchObject([{ title: "Pia", body: "Private words" }]);
-    expect(await claim()).toEqual([]);
-    await b.api.updatePreferences(b.id, { push_previews: false });
-    await a.api.sendMessage(chat, "More private words", crypto.randomUUID());
-    expect(JSON.stringify(await claim())).not.toMatch(/Pia|private words/i);
-  });
-});

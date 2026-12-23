@@ -13,29 +13,30 @@ const options = { auth: { persistSession: false, autoRefreshToken: false } };
 export const admin = createClient(env.API_URL, env.SERVICE_ROLE_KEY, options);
 export const anon = () => createClient(env.API_URL, env.ANON_KEY, options);
 
-export type TestUser = { id: string; name: string; db: SupabaseClient; api: Api };
+export const PASSWORD = "Passw0rd-test";
+export type TestUser = { id: string; name: string; email: string; db: SupabaseClient; api: Api };
 const made: string[] = [];
 
 /** A signed-in person. Each test file gets its own patch of ocean, so files never see each other. */
 export const ocean = () => ({ lat: -50 + Math.random() * 40, lng: -30 + Math.random() * 25 });
 export const north = (p: { lat: number; lng: number }, km: number) => ({ lat: p.lat + km / 111.2, lng: p.lng });
 
-export async function account(): Promise<{ id: string; db: SupabaseClient }> {
-  const email = `test-${randomUUID()}@example.test`, password = "Passw0rd-test";
+export async function account(): Promise<{ id: string; email: string; db: SupabaseClient }> {
+  const email = `test-${randomUUID()}@example.test`, password = PASSWORD;
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) throw error;
   made.push(data.user.id);
   const db = anon();
   const s = await db.auth.signInWithPassword({ email, password });
   if (s.error) throw s.error;
-  return { id: data.user.id, db };
+  return { id: data.user.id, email, db };
 }
 export async function person(name: string, at?: { lat: number; lng: number }, interests: string[] = []): Promise<TestUser> {
-  const { id, db } = await account();
+  const { id, email, db } = await account();
   const api = createApi(db);
   await api.saveProfile({ display_name: name, birthdate: "1995-04-02", interests });
   if (at) await api.setLocation(at);
-  return { id, name, db, api };
+  return { id, name, email, db, api };
 }
 export async function connect(a: TestUser, b: TestUser): Promise<string> {
   await admin.from("connections").insert({ user_a: a.id < b.id ? a.id : b.id, user_b: a.id < b.id ? b.id : a.id }).throwOnError();
