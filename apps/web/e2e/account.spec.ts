@@ -67,6 +67,7 @@ test("join, confirm by email, set up a profile, share a vibe, reset the password
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.waitForURL("**/login");
     await page.getByRole("link", { name: "Forgot your password?" }).click();
+    await page.waitForURL("**/forgot-password"); // the sign-in page has an "Email" box too
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Send the link" }).click();
     await page.goto(await emailLink(email, /password/i));

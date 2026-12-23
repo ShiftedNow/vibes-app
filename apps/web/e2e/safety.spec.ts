@@ -34,7 +34,7 @@ test("a report reaches the moderators, who can act on it", async ({ page, browse
   await expect(page.getByText("Lee", { exact: false })).toHaveCount(0);
 });
 
-const { defaultBrowserType: _, ...phone } = devices["Pixel 7"];
+const phone = { ...devices["Pixel 7"], defaultBrowserType: undefined };
 for (const [name, options] of [["phone", phone], ["desktop", {}]] as const) {
   test(`every screen fits and is accessible on a ${name}`, async ({ browser }) => {
     test.setTimeout(120_000);

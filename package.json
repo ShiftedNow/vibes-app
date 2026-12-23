@@ -14,6 +14,7 @@
     "test": "npm run test -w @vibes/shared && npm run test -w @vibes/mobile",
     "test:db": "vitest run --config supabase/tests/vitest.config.mts",
     "test:e2e": "npm run e2e -w @vibes/web",
+    "test:e2e:mobile": "npm run e2e -w @vibes/mobile",
     "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
