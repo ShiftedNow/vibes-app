@@ -54,3 +54,4 @@ supabase/.branches
 # tests
 test-results/
 playwright-report/
+dist-web/
