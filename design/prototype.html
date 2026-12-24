@@ -3,179 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vibes prototype</title>
-<meta name="claude:search" content="A clickable prototype of Vibes, a social and dating platform built around the question What's your vibe now. You set your current vibe, see people nearby who share it, browse or create any vibe in their own words, send a spark with suggested icebreakers, chat, and join or host vibe plans that alert matching people nearby. Dark, glowing aura gradients with frosted glass panels, like a modern dating app such as Hinge, Bumble or Feeld.">
+<title>Vibes - meet people who feel the same right now</title>
+<meta name="description" content="Vibes is a dating and social app built around one question: what's your vibe now? Set your mood, meet people nearby who share it, send a spark and join small plans.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE late-night social, sensual and warm, confident not explicit
-   IDEA a glowing city at night: everyone gives off a coloured aura, matching auras find each other
-   PICTURE your vibe as a large glowing orb, people as aura avatars with story rings
-   COLOUR near-black wine ground, aura gradients that shift with the chosen vibe, frosted glass panels, blush ink
-   TYPE Instrument Serif italic display + Inter Tight
-   LAYOUT laptop: hero composer with aura orb, then feed and "same vibe near you" side by side; phone: stacked, glass bottom nav */
-:root{color-scheme:dark;--bg:#0c0609;--ink:#fbeef0;--mute:#c4a9b0;--dim:#8f7a80;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--edge:rgba(255,255,255,.14);--a1:#ff3d6e;--a2:#7a1035;--hot:#ff4d7d}
+/* Look: warm, light and friendly like Hinge or Bumble. Cream canvas, white cards,
+   photo-first profile cards, a coral-pink accent, and soft colour glows that follow your vibe. */
+:root{
+ --bg:#fbf6f2;--ink:#1e1317;--mute:#6b5a60;--dim:#9b8b90;--line:#efe4df;--card:#fff;
+ --a1:#ff4f79;--a2:#ff8a5b;--hot:#ff3f6c;--hot2:#ff8a5b;
+ --grad:linear-gradient(135deg,var(--hot),var(--hot2));
+ --sh:0 1px 2px rgba(30,19,23,.05),0 10px 30px -8px rgba(30,19,23,.12);
+ --shBig:0 2px 6px rgba(30,19,23,.06),0 30px 60px -20px rgba(30,19,23,.28);
+ --r:24px;
+}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:auto}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
-.aura{position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 25% 20%,color-mix(in srgb,var(--a1) 55%,transparent),transparent 70%),radial-gradient(45% 40% at 80% 30%,color-mix(in srgb,var(--a2) 70%,transparent),transparent 70%),radial-gradient(40% 40% at 50% 95%,color-mix(in srgb,var(--a1) 25%,transparent),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(4%,3%) rotate(6deg) scale(1.05)}}
-h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;margin:0;letter-spacing:-.01em}
-em{font-style:italic}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 "Outfit",system-ui,sans-serif;overflow-x:clip;min-height:100svh;-webkit-font-smoothing:antialiased}
+.aura{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.aura::before,.aura::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;transition:background 1s}
+.aura::before{width:55vw;height:55vw;left:-12vw;top:-18vw;background:var(--a1);animation:drift 20s ease-in-out infinite alternate}
+.aura::after{width:45vw;height:45vw;right:-14vw;top:30vh;background:var(--a2);opacity:.28;animation:drift 26s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(6vw,4vh) scale(1.08)}}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:-.02em}
+em{font-style:italic;font-weight:400}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--hot);outline-offset:3px}
-.glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)}
-.nav{position:sticky;top:10px;z-index:15;margin:10px max(3vw,12px) 0;border-radius:999px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px}
-.logo{font:italic 30px/1 "Instrument Serif",serif;margin-right:auto;display:flex;align-items:center;gap:8px}
-.logo i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--a1) 45%,var(--a2));box-shadow:0 0 14px var(--a1)}
+.glass{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+
+/* nav */
+.nav{position:sticky;top:12px;z-index:15;margin:12px auto 0;max-width:1240px;width:calc(100% - 2*max(3vw,12px));border-radius:999px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 20px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.logo{font:italic 500 28px/1 "DM Serif Display",serif;margin-right:auto;display:flex;align-items:center;gap:8px;letter-spacing:-.02em}
+.logo i{width:26px;height:26px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 12px -2px color-mix(in srgb,var(--hot) 60%,transparent)}
+.logo i svg{width:14px;height:14px}
 .tabs{display:flex;gap:2px}
-.tabs button{border:0;background:none;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600;color:var(--mute);white-space:nowrap;position:relative}
-.tabs button[aria-selected=true]{background:var(--glass2);color:var(--ink)}
-.tabs b{position:absolute;top:4px;right:6px;background:var(--hot);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.tabs button{border:0;background:none;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600;color:var(--mute);white-space:nowrap;position:relative;display:flex;align-items:center;gap:8px;transition:background .2s,color .2s}
+.tabs button svg{width:18px;height:18px;flex:none}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.tabs b{position:absolute;top:3px;right:4px;background:var(--hot);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
 .tabs b[hidden]{display:none}
 .me{width:44px;height:44px}
+
 main{max-width:1240px;margin:auto;padding:28px max(3vw,14px) 120px}
 .view[hidden]{display:none}
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;border-radius:32px;padding:clamp(20px,3.5vw,40px)}
-.hero h1{font-size:clamp(46px,7vw,92px);letter-spacing:-.025em}
-.hero h1 em{background:linear-gradient(90deg,#fff,var(--a1));-webkit-background-clip:text;background-clip:text;color:transparent}
-.kick{color:var(--mute);margin:12px 0 18px;max-width:46ch}
-.vchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
-.vchip{flex:none;scroll-snap-align:start;border:1px solid var(--edge);background:var(--glass);border-radius:999px;padding:10px 16px 10px 10px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
-.vchip i{width:22px;height:22px;border-radius:50%}
-.vchip[aria-pressed=true]{background:#fff;color:#160a0e;border-color:#fff}
-.compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px}
-.compose input{border:1px solid var(--edge);background:rgba(0,0,0,.25);border-radius:999px;padding:12px 18px;font-size:16px;min-height:48px}
-.seg{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-.seg button{border:1px solid var(--edge);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--mute)}
-.seg button[aria-pressed=true]{color:var(--ink);border-color:var(--a1);background:color-mix(in srgb,var(--a1) 20%,transparent)}
-.btn{border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-weight:700;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--a1) 40%,transparent);white-space:nowrap}
-.btn.ghost{background:var(--glass2);box-shadow:none;border:1px solid var(--edge)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center;border-radius:36px;padding:clamp(22px,4vw,48px);position:relative;overflow:hidden}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hot);background:color-mix(in srgb,var(--hot) 10%,#fff);padding:6px 12px;border-radius:999px;margin-bottom:16px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#20c977;box-shadow:0 0 0 3px #d4f7e6}
+.hero h1{font-size:clamp(46px,6.8vw,88px);letter-spacing:-.035em}
+.hero h1 em{background:linear-gradient(100deg,var(--a1),var(--a2),var(--a1));background-size:200% 100%;animation:shimmer 6s ease-in-out infinite;-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.kick{color:var(--mute);margin:16px 0 22px;max-width:44ch;font-size:17px}
+.vchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.vchips::-webkit-scrollbar{display:none}
+.vchip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px 8px 8px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap;transition:transform .15s,background .2s,color .2s}
+.vchip:hover{transform:translateY(-1px);border-color:#e2d3cd}
+.vchip i{width:26px;height:26px;border-radius:50%}
+.vchip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px;background:#f7f0ec;padding:6px;border-radius:999px;border:1px solid var(--line)}
+.compose input{border:0;background:none;padding:10px 14px;font-size:16px;min-height:44px;outline:none}
+.seg{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.seg::before{content:"For";color:var(--dim);font-size:14px;margin-right:4px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;min-height:38px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{color:var(--hot);border-color:var(--hot);background:color-mix(in srgb,var(--hot) 8%,#fff)}
+.btn{border:0;border-radius:999px;padding:12px 24px;min-height:48px;font-weight:700;background:var(--grad);color:#fff;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--hot) 70%,transparent);white-space:nowrap;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px -8px color-mix(in srgb,var(--hot) 75%,transparent)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
 .btn:active{transform:scale(.97)}
-.orbBox{display:grid;place-items:center;text-align:center;gap:14px}
-.orb{width:min(300px,62vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),var(--a1) 30%,var(--a2) 72%,#12060a);box-shadow:0 0 80px color-mix(in srgb,var(--a1) 55%,transparent),inset -20px -30px 60px rgba(0,0,0,.45);display:grid;place-items:center;padding:30px}
-.orb div{font:italic clamp(26px,3vw,36px)/1.05 "Instrument Serif",serif;text-shadow:0 2px 14px rgba(0,0,0,.4)}
-.orb small{display:block;font:500 14px/1.3 "Inter Tight",sans-serif;margin-top:8px;opacity:.9;font-style:normal}
-.reach{font-size:15px;color:var(--mute)}
+
+/* your vibe card */
+.orbBox{display:grid;place-items:center;text-align:center;gap:18px}
+.cardStack{transition:transform .4s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;position:relative;width:min(250px,56vw);aspect-ratio:3/4;margin:10px 0 34px}
+.orb{position:absolute;inset:0;z-index:2;border-radius:30px;border:6px solid #fff;overflow:hidden;background:radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.55),transparent 50%),linear-gradient(160deg,var(--a1),var(--a2));box-shadow:var(--shBig);display:flex;flex-direction:column;justify-content:space-between;padding:20px;color:#fff;text-align:left;transition:background .6s}
+.orb::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(170deg,color-mix(in srgb,var(--a1) 55%,transparent),color-mix(in srgb,var(--a2) 85%,transparent))}
+.orb>div,.orb>span{position:relative;z-index:2}
+.orb .top{display:flex;justify-content:space-between;align-items:center}
+.orb .pill{font-size:12px;font-weight:700;background:rgba(255,255,255,.25);backdrop-filter:blur(8px);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.orb .pill.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#5dffa8;box-shadow:0 0 8px #5dffa8}
+.orb .big{font:italic 400 120px/.8 "DM Serif Display",serif;opacity:.22;position:absolute!important;right:-6px;bottom:70px;pointer-events:none}
+.orb div.t{font:italic 400 clamp(30px,3vw,38px)/1.02 "DM Serif Display",serif;text-shadow:0 2px 14px rgba(0,0,0,.18);position:relative}
+.orb small{display:block;font:600 14px/1.3 "Outfit",sans-serif;margin-top:8px;opacity:.92;font-style:normal}
+.reach{font-size:15px;color:var(--mute);max-width:32ch}
 .reach b{color:var(--ink)}
-.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px;margin:34px 0 14px}
-.sec h2{font-size:clamp(28px,3.4vw,40px)}
+
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:block}
+span.av .ph{border-radius:50%}
+.pc{position:absolute;inset:0;border-radius:28px;overflow:hidden;border:6px solid #fff;box-shadow:var(--shBig);background:linear-gradient(150deg,var(--a1),var(--a2))}
+.pc.l{transform:translate(-42%,6%) rotate(-11deg) scale(.86);animation:floatL 7s ease-in-out infinite}
+.pc.r{transform:translate(42%,2%) rotate(10deg) scale(.86);animation:floatR 8s ease-in-out infinite}
+.pc span{position:absolute;left:12px;bottom:12px;z-index:2;color:#fff;font-weight:700;font-size:14px;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);padding:4px 10px;border-radius:999px}
+.floatChip{animation:bob 4s ease-in-out infinite;position:absolute;z-index:4;left:50%;bottom:-22px;transform:translateX(-50%);background:#fff;border-radius:999px;padding:6px 14px 6px 6px;display:flex;align-items:center;gap:10px;box-shadow:var(--shBig);white-space:nowrap;font-size:14px;font-weight:700}
+.floatChip .faces .av{margin-left:-8px}
+.floatChip .faces .av:first-child{margin-left:0}
+.floatChip em{color:var(--hot);font-style:normal}
+
+/* same vibe tiles */
+.panel h3+.sub{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.cnt{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px -10px rgba(30,19,23,.4)}
+.tile .tL{position:absolute;inset:0;display:grid;place-items:center;font:italic 54px/1 "DM Serif Display",serif;color:rgba(255,255,255,.6)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,8,12,.78),transparent 55%);pointer-events:none}
+.tOpen{position:absolute;inset:0;border:0;padding:0;background:none;display:block}
+.tOpen .ph{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.tile:hover .tOpen .ph{transform:scale(1.08)}
+.tInfo{position:absolute;left:10px;right:34px;bottom:9px;z-index:2;color:#fff;pointer-events:none;line-height:1.2}
+.tInfo b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tInfo small{font-size:11.5px;opacity:.85}
+.tDot{position:absolute;top:9px;left:9px;z-index:2;width:10px;height:10px;border-radius:50%;background:#20c977;border:2px solid #fff;animation:pulse 1.8s ease-out infinite}
+.tSpark{position:absolute;right:7px;bottom:8px;z-index:3;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--hot);display:grid;place-items:center;transition:transform .2s,background .2s}
+.tSpark svg{width:15px;height:15px}
+.tSpark:hover{transform:scale(1.12)}
+.tSpark.on{background:var(--grad);color:#fff}
+.tile.ghost{background:#faf4f1;border:1.5px dashed #ecd9d2;box-shadow:none;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:8px;color:var(--dim)}
+.tile.ghost::after{display:none}
+.tile.ghost span{font-size:20px;color:color-mix(in srgb,var(--hot) 60%,#fff)}
+.tile.ghost small{font-size:12px;line-height:1.25}
+.thumb{position:relative;width:44px;height:44px;border-radius:14px;overflow:hidden;flex:none}
+
+/* tonight's plans: event cards */
+.liveTag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#e8335f;background:#ffe9ef;padding:3px 10px;border-radius:999px}
+.liveTag::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3f6c;animation:pulseR 1.8s ease-out infinite}
+@keyframes pulseR{0%{box-shadow:0 0 0 0 rgba(255,63,108,.55)}100%{box-shadow:0 0 0 8px rgba(255,63,108,0)}}
+#tonight{display:grid;gap:10px}
+.tp{position:relative;border-radius:20px;overflow:hidden;color:#fff;box-shadow:0 10px 24px -14px rgba(30,19,23,.55);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.tp:hover{transform:translateY(-3px);box-shadow:0 18px 34px -14px color-mix(in srgb,var(--t) 70%,transparent)}
+.tp .ph{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.tp:hover .ph{transform:scale(1.07)}
+.tp::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(18,7,11,.86) 0%,rgba(18,7,11,.6) 55%,color-mix(in srgb,var(--t) 45%,transparent) 100%)}
+.tpIn{position:relative;z-index:2;padding:14px 14px 13px;display:grid;gap:3px}
+.tpTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tpTime{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:4px 11px 4px 9px;border-radius:999px}
+.tpTime i{width:7px;height:7px;border-radius:50%;background:#5dffa8;animation:pulse 1.8s ease-out infinite}
+.tpVibe{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpT{font:400 25px/1.05 "DM Serif Display",serif;letter-spacing:-.01em}
+.tpMeta{font-size:13px;opacity:.85}
+.tpMeta em{font-style:normal;font-weight:700;color:#ffd166}
+.tpBot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.tpBot .faces .av{margin-left:-9px;border-width:2px}
+.tpBot .faces .av:first-child{margin-left:0}
+.tpGo{display:grid;gap:4px;min-width:0;flex:1}
+.tpGo small{font-size:12px;font-weight:600;opacity:.9}
+.cap{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;max-width:110px}
+.cap i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffd166,#ff8a5b)}
+.tpJoin{flex:none;border:0;border-radius:999px;padding:9px 18px;min-height:38px;background:#fff;color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 6px 16px -6px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.tpJoin:hover{transform:scale(1.05)}
+.tpJoin.on{background:var(--grad);color:#fff}
+.seeAll{border:0;background:none;color:var(--hot);font-weight:700;font-size:14px;padding:8px 2px 0;justify-self:start;display:inline-flex;gap:6px}
+.seeAll span{transition:transform .25s}
+.seeAll:hover span{transform:translateX(4px)}
+/* sections */
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px;margin:44px 0 16px}
+.sec h2{font-size:clamp(28px,3.2vw,40px)}
 .sec span{color:var(--dim);font-size:14px}
-.stories{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
-.story{flex:none;scroll-snap-align:start;border:0;background:none;display:grid;justify-items:center;gap:6px;width:80px;font-size:13px;color:var(--mute)}
-.ring{padding:3px;border-radius:50%;background:conic-gradient(from 200deg,var(--r1),var(--r2),var(--r1))}
-.ring.seen{background:var(--edge)}
-.av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;border:3px solid var(--bg);text-shadow:0 1px 6px rgba(0,0,0,.4);flex:none}
-.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
-.spot{border-radius:28px;overflow:hidden;position:relative}
-.spotArt{height:340px;position:relative;display:flex;align-items:flex-end;padding:22px}
-.spotArt h3{font-size:44px}
-.spotArt .meta{font-size:15px;opacity:.95}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.35)}
-.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#5dffa8;box-shadow:0 0 8px #5dffa8}
-.spotBody{padding:18px 22px 22px;display:grid;gap:14px}
-.prompt{border-radius:18px;padding:14px 16px;background:var(--glass)}
-.prompt small{color:var(--dim);display:block;font-size:13px}
-.prompt p{margin:2px 0 0;font:italic 24px/1.2 "Instrument Serif",serif}
-.acts{display:flex;gap:14px;justify-content:center;align-items:center}
-.round{width:60px;height:60px;border-radius:50%;border:1px solid var(--edge);background:var(--glass2);font-size:22px;display:grid;place-items:center}
-.round.spark{width:72px;height:72px;background:linear-gradient(135deg,var(--a1),var(--a2));border:0;box-shadow:0 8px 30px color-mix(in srgb,var(--a1) 50%,transparent)}
-.side{display:grid;gap:14px;position:sticky;top:84px}
-.panel{border-radius:24px;padding:18px}
-.panel h3{font-size:28px;margin-bottom:4px}
-.panel .sub{color:var(--dim);font-size:14px;margin:0 0 10px}
-.person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--edge)}
-.person b{display:block}
+
+/* stories */
+.stories{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;scroll-snap-align:start;border:0;background:none;display:grid;justify-items:center;gap:6px;width:78px;font-size:13px;font-weight:600;color:var(--ink)}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.ring{padding:3px;border-radius:50%;background:conic-gradient(from var(--ang),var(--r1),var(--r2),#ffd3a8,var(--r1));animation:spinR 5s linear infinite;transition:transform .2s}
+.story:hover .ring{transform:scale(1.05)}
+.ring.seen{background:#e6dbd6}
+span.av{position:relative;overflow:hidden!important;border-radius:50%;display:grid!important;overflow:visible!important;white-space:normal!important;color:#fff!important;line-height:1!important;place-items:center;font:italic 500 1em "DM Serif Display",serif;color:#fff;border:3px solid #fff;text-shadow:0 1px 6px rgba(0,0,0,.2);flex:none}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+
+/* profile card */
+.spotWrap{position:relative;padding-bottom:6px}
+.spotWrap::before{content:"";position:absolute;left:5%;right:5%;bottom:-6px;height:40px;border-radius:0 0 28px 28px;background:#fff;border:1px solid var(--line);z-index:-1}
+.spot{border-radius:30px;overflow:hidden;position:relative;box-shadow:var(--shBig)}
+.spotArt{height:480px;position:relative;display:flex;align-items:flex-end;padding:24px 24px 52px;color:#fff;overflow:hidden}
+.spotArt::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(20,8,12,.72),rgba(20,8,12,.1) 45%,transparent 70%)}
+.spotArt>div{position:relative;z-index:2}
+.spotArt .ghostL{position:absolute;z-index:0;right:-20px;top:-40px;font:italic 400 380px/1 "DM Serif Display",serif;color:rgba(255,255,255,.18);pointer-events:none}
+.spotArt h3{font-size:52px;letter-spacing:-.03em}
+.spotArt h3 span{font-family:"Outfit",sans-serif;font-weight:500;font-size:34px;opacity:.9}
+.spotArt .meta{font-size:15px;opacity:.95;display:flex;align-items:center;gap:6px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.badge.v{background:#fff;color:#1d7cf2}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#5dffa8;box-shadow:0 0 8px #5dffa8}
+.acts{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:-36px;position:relative;z-index:2}
+.round{width:62px;height:62px;border-radius:50%;border:0;background:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 8px 24px -6px rgba(30,19,23,.25);transition:transform .15s;color:var(--mute)}
+.round:hover{transform:translateY(-2px) scale(1.04)}
+.round:active{transform:scale(.94)}
+.round.spark{width:78px;height:78px;background:var(--grad);box-shadow:0 14px 30px -8px color-mix(in srgb,var(--hot) 75%,transparent)}
+.round.msg{color:var(--ink)}
+.spotBody{padding:18px 22px 24px;display:grid;gap:14px;background:#fff}
+.quote{margin:0;font-size:17px;color:var(--ink)}
+.prompt{border-radius:20px;padding:16px 18px;background:#faf4f1;border:1px solid var(--line);position:relative}
+.prompt small{color:var(--mute);display:block;font-size:13px;font-weight:600}
+.prompt p{margin:4px 0 0;font:italic 400 26px/1.15 "DM Serif Display",serif}
+.prompt .heart{position:absolute;right:14px;bottom:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--hot)}
+
+/* side */
+.side{align-self:stretch;padding-top:var(--sideTop,100px)}
+.sideIn{position:sticky;top:var(--stickTop,96px);display:grid;gap:16px}
+.panel{border-radius:var(--r);padding:20px}
+.panel h3{font-size:26px;margin-bottom:4px}
+.panel .sub{color:var(--dim);font-size:14px;margin:0 0 8px}
+.person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.person b{display:block;font-weight:700}
 .person span{color:var(--mute);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini{border:1px solid var(--edge);background:var(--glass2);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
-.mini.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;min-height:38px;font-weight:700;font-size:14px;white-space:nowrap;transition:background .2s}
+.mini:hover{background:#faf4f1}
+.mini.on{background:var(--grad);border-color:transparent;color:#fff}
+
+/* feed */
 .feed{display:grid;gap:14px}
-.post{border-radius:24px;padding:16px 18px}
+.post{border-radius:var(--r);padding:18px 20px}
 .post header{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.post header b{font-weight:700}
 .post header span{color:var(--dim);font-size:14px}
-.post p{margin:0 0 12px;font-size:17px}
-.tagv{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--glass2)}
+.post p{margin:0 0 14px;font-size:17px}
+.tagv{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;background:#f6eeea;color:var(--mute)}
+.post.pp{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:16px;align-items:start}
+.pthumb{position:relative;width:108px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;grid-row:span 2}
 .post .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .post .row .mini:first-of-type{margin-left:auto}
-.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.plan{border-radius:24px;overflow:hidden}
-.plan .art{height:120px;padding:14px;display:flex;align-items:flex-end}
-.plan .art h3{font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.post.planP{padding:0;overflow:hidden}
+.post.planP .band{padding:60px 20px 18px;color:#fff;position:relative;overflow:hidden}
+.post.planP .band>*{position:relative;z-index:2}
+.post.planP .band header span{color:rgba(255,255,255,.85)}
+.post.planP .band p{font:italic 400 30px/1.1 "DM Serif Display",serif;margin:0}
+.post.planP .row{padding:14px 20px 16px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.plan{border-radius:var(--r);overflow:hidden;transition:transform .2s}
+.plan:hover{transform:translateY(-3px)}
+.plan .art{height:170px;padding:16px;display:flex;align-items:flex-end;color:#fff;position:relative;overflow:hidden}
+.plan .art .ph,.band .ph{transition:transform .5s}.plan:hover .art .ph{transform:scale(1.06)}
+.plan .art::after,.post.planP .band::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(20,8,12,.7),color-mix(in srgb,var(--t) 35%,transparent))}
+.plan .art h3{font-size:30px;position:relative;z-index:2}
 .plan .info{padding:14px 16px 16px;display:grid;gap:8px}
 .plan .info span{color:var(--mute);font-size:14px}
 .faces{display:flex}.faces .av{margin-left:-10px}.faces .av:first-child{margin-left:0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .form{display:grid;gap:14px}
 label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
-.form input,.form select{width:100%;border:1px solid var(--edge);background:rgba(0,0,0,.25);border-radius:16px;padding:12px 14px;font-size:16px}
-.form select option{background:#1b0d12}
+.form input,.form select{width:100%;border:1px solid var(--line);background:#fbf7f5;border-radius:14px;padding:12px 14px;font-size:16px}
+.form input:focus,.form select:focus{border-color:var(--hot);background:#fff;outline:none}
 .form input[type=range]{accent-color:var(--hot);border:0;padding:0;background:none}
-.big{font:italic clamp(60px,8vw,96px)/1 "Instrument Serif",serif}
+.bigN{font:italic 400 clamp(64px,8vw,100px)/1 "DM Serif Display",serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* chats */
 .chats{display:grid;gap:10px}
-.chatRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:20px;padding:12px 14px;width:100%;text-align:left}
+.chatRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border-radius:20px;padding:12px 16px;width:100%;text-align:left;transition:transform .15s}
+.chatRow:hover{transform:translateX(3px)}
+.chatRow b{font-weight:700}
 .chatRow span{color:var(--mute);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.drawer{position:fixed;inset:0;z-index:30;background:rgba(5,2,4,.55);display:flex;justify-content:flex-end}
+
+/* chat drawer */
+.drawer{position:fixed;inset:0;z-index:30;background:rgba(30,19,23,.35);backdrop-filter:blur(4px);display:flex;justify-content:flex-end}
 .drawer[hidden]{display:none}
-.sheet{width:min(480px,100%);height:100%;display:flex;flex-direction:column;background:rgba(22,9,14,.96);border-left:1px solid var(--edge)}
-.shead{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--edge)}
+.sheet{width:min(460px,100%);height:100%;display:flex;flex-direction:column;background:#fff;box-shadow:var(--shBig);animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:.4}}
+.shead{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.shead b{font-weight:700}
 .shead span{color:var(--mute);font-size:14px;display:block}
-.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:none;font-size:18px;flex:none}
-.msgs{flex:1;overflow-y:auto;padding:16px;display:grid;gap:10px;align-content:start}
-.m{max-width:80%;padding:10px 14px;border-radius:20px;background:var(--glass2);font-size:15px;justify-self:start}
-.m.me{justify-self:end;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
-.m.sys{justify-self:center;background:none;color:var(--dim);font-size:13px;text-align:center;max-width:100%}
-.ice{padding:0 16px 8px;display:flex;gap:8px;overflow-x:auto}
-.ice button{flex:none;border:1px dashed var(--a1);background:none;border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sendBar{display:flex;gap:8px;padding:12px 16px 18px;border-top:1px solid var(--edge)}
-.sendBar input{flex:1;border:1px solid var(--edge);background:rgba(0,0,0,.3);border-radius:999px;padding:12px 16px;font-size:16px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:center;width:min(520px,calc(100% - 24px));background:rgba(34,13,20,.9);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;flex:none}
+.msgs{flex:1;overflow-y:auto;padding:18px 16px;display:grid;gap:8px;align-content:start;background:#fbf7f5}
+.m{max-width:80%;padding:10px 15px;border-radius:20px 20px 20px 6px;background:#fff;border:1px solid var(--line);font-size:15px;justify-self:start}
+.m.me{justify-self:end;background:var(--grad);border:0;color:#fff;border-radius:20px 20px 6px 20px}
+.m.sys{justify-self:center;background:none;border:0;color:var(--dim);font-size:13px;text-align:center;max-width:100%}
+.ice{padding:10px 16px 6px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.ice button{flex:none;border:1px solid color-mix(in srgb,var(--hot) 35%,#fff);color:var(--hot);background:color-mix(in srgb,var(--hot) 6%,#fff);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:38px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sendBar{display:flex;gap:8px;padding:10px 16px 18px}
+.sendBar input{flex:1;border:1px solid var(--line);background:#fbf7f5;border-radius:999px;padding:12px 16px;font-size:16px;outline:none}
+.sendBar input:focus{border-color:var(--hot);background:#fff}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;border-radius:22px;padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;width:min(520px,calc(100% - 24px));background:var(--ink);color:#fff;box-shadow:0 20px 50px -10px rgba(30,19,23,.5);animation:pop .3s ease-out}
+@keyframes pop{from{transform:translate(-50%,16px);opacity:0}}
 .toast[hidden]{display:none}
 .toast p{margin:0;flex:1;font-size:15px}
-.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.idea{border-radius:24px;padding:18px}
-.idea h3{font-size:26px;margin-bottom:6px}
+
+/* ideas */
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.idea{border-radius:var(--r);padding:20px}
+.idea h3{font-size:25px;margin-bottom:8px}
 .idea p{margin:0;color:var(--mute);font-size:15px}
-.idea small{display:inline-block;margin-top:10px;font-size:13px;color:var(--a1);font-weight:600}
+.idea small{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--hot);background:color-mix(in srgb,var(--hot) 9%,#fff);padding:4px 10px;border-radius:999px}
 .trend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-.trend p{margin:0;padding:12px 0;border-top:1px solid var(--edge);color:var(--mute);font-size:15px}
+.trend p{margin:0;padding:14px 0;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
 .trend b{color:var(--ink)}
 .note{font-size:13px;color:var(--dim);margin-top:18px}
 .note a{color:var(--mute)}
-.express{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 20px;margin-top:16px;align-items:end}
-.express label{margin-bottom:4px}
-.express input[type=range]{width:100%;accent-color:var(--a1);min-height:40px}
-.express .seg{margin-top:0}
-.srch{width:100%;border:1px solid var(--edge);background:rgba(0,0,0,.3);border-radius:999px;padding:14px 20px;font-size:18px;min-height:54px}
-.fam{margin-top:22px}
-.fam h3{font-size:30px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
-.fam h3 i{width:16px;height:16px;border-radius:50%}
-.vwrap{display:flex;flex-wrap:wrap;gap:8px}
-.vwrap .vchip small{color:var(--dim);font-weight:500;margin-left:2px}
-.vwrap .vchip[aria-pressed=true] small{color:#6b4a52}
-.create{margin-top:16px;border-radius:24px;padding:18px;display:grid;gap:12px}
-.sw{display:flex;gap:8px;flex-wrap:wrap}
-.sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent}
-.sw button[aria-pressed=true]{border-color:#fff}
-.react{border:1px solid var(--edge);background:none;border-radius:999px;padding:6px 12px;min-height:36px;font-size:13px;color:var(--mute)}
-.react[aria-pressed=true]{color:#fff;border-color:var(--a1);background:color-mix(in srgb,var(--a1) 25%,transparent)}
-.chip-more{border-style:dashed!important}
+
+/* ===== animations ===== */
+@keyframes spinR{to{--ang:360deg}}
+@keyframes shimmer{50%{background-position:100% 0}}
+@keyframes floatL{0%,100%{transform:translate(-42%,6%) rotate(-11deg) scale(.86)}50%{transform:translate(-46%,1%) rotate(-13deg) scale(.86)}}
+@keyframes floatR{0%,100%{transform:translate(42%,2%) rotate(10deg) scale(.86)}50%{transform:translate(46%,-3%) rotate(12.5deg) scale(.86)}}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(32,201,119,.55)}100%{box-shadow:0 0 0 9px rgba(32,201,119,0)}}
+@keyframes glow{0%,100%{box-shadow:0 14px 30px -8px color-mix(in srgb,var(--hot) 75%,transparent),0 0 0 0 color-mix(in srgb,var(--hot) 45%,transparent)}60%{box-shadow:0 14px 30px -8px color-mix(in srgb,var(--hot) 75%,transparent),0 0 0 16px transparent}}
+@keyframes cardIn{from{opacity:0;transform:scale(.93) translateY(18px)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes pt{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--r));opacity:0}}
+.hero>div:first-child>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+.hero>div:first-child>*:nth-child(2){animation-delay:.08s}
+.hero>div:first-child>*:nth-child(3){animation-delay:.16s}
+.hero>div:first-child>*:nth-child(4){animation-delay:.24s}
+.hero>div:first-child>*:nth-child(5){animation-delay:.32s}
+.hero>div:first-child>*:nth-child(6){animation-delay:.4s}
+.orbBox{animation:rise 1s .25s cubic-bezier(.2,.7,.2,1) both}
+.view:not([hidden]){animation:fade .5s cubic-bezier(.2,.7,.2,1) both}
+.live::before,.eyebrow::before,.orb .pill.on::before{animation:pulse 1.8s ease-out infinite}
+.round.spark{animation:glow 2.6s ease-out infinite}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none}
+.btn:hover::after{transform:translateX(130%);transition:transform .75s ease}
+.spot{transition:transform .38s ease-in,opacity .38s}
+.spot.out-l{transform:translateX(-115%) rotate(-14deg);opacity:0}
+.spot.out-r{transform:translateX(115%) rotate(14deg);opacity:0}
+.spot.enter{animation:cardIn .55s cubic-bezier(.2,.9,.3,1.25)}
+.spotArt .ph{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.spot:hover .spotArt .ph{transform:scale(1.05)}
+.msgs .m:last-child{animation:msgIn .35s cubic-bezier(.2,.8,.3,1.2) both}
+.post,.plan,.idea,.chatRow,.panel{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.post:hover,.idea:hover{transform:translateY(-3px);box-shadow:var(--shBig)}
+.pthumb .ph{transition:transform .6s}.post:hover .pthumb .ph{transform:scale(1.08)}
+.pt{position:fixed;z-index:9998;pointer-events:none;font-style:normal;font-size:18px;animation:pt .95s cubic-bezier(.15,.7,.3,1) forwards}
+.rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv:not(.in){opacity:0;transform:translateY(28px)}
+.rv.in.stag>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.rv.in.stag>*:nth-child(2){animation-delay:.06s}.rv.in.stag>*:nth-child(3){animation-delay:.12s}.rv.in.stag>*:nth-child(4){animation-delay:.18s}.rv.in.stag>*:nth-child(5){animation-delay:.24s}.rv.in.stag>*:nth-child(6){animation-delay:.3s}.rv.in.stag>*:nth-child(7){animation-delay:.36s}.rv.in.stag>*:nth-child(8){animation-delay:.42s}.rv.in.stag>*:nth-child(n+9){animation-delay:.48s}
+.rv.done>*{animation:none!important}
+
+/* ===== soft pointer glow (normal cursor stays) ===== */
+.cglow{position:fixed;left:0;top:0;z-index:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--a1) 22%,transparent),transparent 65%);opacity:0;transition:opacity .5s ease,width .5s ease,height .5s ease,margin .5s ease;will-change:transform}
+body.glow-on .cglow{opacity:1}
+body.glow-card .cglow{width:420px;height:420px;margin:-210px 0 0 -210px}
+main{position:relative;z-index:1}
+.nav{position:sticky;z-index:15;transition:transform .5s cubic-bezier(.22,.8,.24,1),box-shadow .35s ease,background .35s ease}
+.nav.scrolled{box-shadow:0 12px 34px -12px rgba(30,19,23,.25);background:rgba(255,255,255,.92)}
+.nav.hide{transform:translateY(calc(-100% - 24px));transition:transform .45s cubic-bezier(.4,0,.6,1),box-shadow .35s,background .35s}
+.nav:not(.hide){transition:transform .55s cubic-bezier(.25,1.15,.5,1),box-shadow .35s ease,background .35s ease}
+.nav .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.nav .shine::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),color-mix(in srgb,var(--a1) 25%,transparent),transparent);transform:skewX(-20deg)}
+.nav.reveal .shine::before{animation:navShine 1s .15s ease-out}
+.nav.reveal .logo i{animation:logoPop .9s cubic-bezier(.3,1.6,.5,1)}
+.nav.reveal .tabs button{animation:tabIn .55s cubic-bezier(.3,1.4,.5,1) both}
+.nav.reveal .tabs button:nth-child(2){animation-delay:.06s}.nav.reveal .tabs button:nth-child(3){animation-delay:.12s}.nav.reveal .tabs button:nth-child(4){animation-delay:.18s}
+.nav.reveal .me{animation:logoPop .8s .2s cubic-bezier(.3,1.6,.5,1) both}
+.nav .prog{position:absolute;left:28px;right:28px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--hot2));transform-origin:left;transform:scaleX(var(--p,0));opacity:0;transition:opacity .3s}
+.nav.scrolled .prog{opacity:1}
+@keyframes navShine{to{left:120%}}
+@keyframes navGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a1) 55%,transparent),0 12px 34px -12px rgba(30,19,23,.25)}100%{box-shadow:0 0 0 14px transparent,0 12px 34px -12px rgba(30,19,23,.25)}}
+@keyframes logoPop{0%{transform:scale(.4) rotate(-180deg)}100%{transform:none}}
+@keyframes tabIn{from{opacity:0;transform:translateY(-10px) scale(.9)}}
+.toTop{position:fixed;right:22px;bottom:22px;z-index:14;width:54px;height:54px;border-radius:50%;border:0;background:#fff;box-shadow:var(--shBig);display:grid;place-items:center;color:var(--hot);opacity:0;transform:translateY(20px) scale(.7);pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.34,1.5,.6,1)}
+.toTop.show{opacity:1;transform:none;pointer-events:auto}
+.toTop:hover{transform:translateY(-3px)}
+.toTop svg.ringP{position:absolute;inset:0;transform:rotate(-90deg)}
+.toTop svg.ringP circle{fill:none;stroke-width:3;stroke:url(#tg);stroke-linecap:round;stroke-dasharray:157;stroke-dashoffset:calc(157 - 157 * var(--p,0))}
+.toTop .arr{width:20px;height:20px;position:relative}
+.toTop.show .arr{animation:arrBob 1.6s ease-in-out infinite}
+@keyframes arrBob{50%{transform:translateY(-3px)}}
+/* pink bow cursor (drawn as pixel art, hotspot at the arrow tip) */
+:root{--cur:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABH0lEQVR4XtWXPQ6CQBBGF8MpjLG3XXtPYOcNrGjsTbyAvY2VN7DTC9hDYmVvjNfQyPIRnGTYHzE7vAYjrPi93RmWJJ+tX0opNb1sk8/RBq4Hv44b2G74b1LcwNeEPm7KoflCtRrE7+rlvLy+OJy+MskxoPcrkyhrT1RzvpYfkSxXZhwF5znkGFCToUnka4KgR2Mz1487m7qJIAM0SaAJ1+RArgFATVBQ11xHRHVw1SDfADVRZDuzyquOZnsW4DzXJ/pjgDPhCmeqfwa46uAS2hBk4PZs/bNY/Ry++wn5nRCJ0QlxxPehc04RtAYqaELskKgJ552TBTkGup5bV6IbSFzrt97fVzslbs34Et1A2lU9hxLdgNMbcZPQt2OO6AbehrF/3dWrpjoAAAAASUVORK5CYII=") 1 1,auto;--curH:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABH0lEQVR4XtWXPQrCQBBGJ+IxxNLGbi3sPIMg3sIDCIK1B/AWQfAMdhZJZ2Mp3kMxu5/Ggclu1oSMr4mY3+/t7GSTZLP1g4hoctolr60PHA9+Pa/nu2Hb9HGDuibMYVOcmi2o0iCua8aj4vj8cv3KpMeAWc1tIqpO9GabFj+RLCNbSxzsl9BjgJZTm8g9arAJhhkM7Vjfb2LqMooM8CR1a8IRmhzoNQC4CQ7mtdQRMTuk2aDfADeR74+2yl1H870LsF/qE/9jQDIRimTq/wxIs0NK6EORgfRc+bCofom66wn9nRCJ0Qmxxf+xY85RVAN4m7lO9+lgdoXETcSuF/QaaHpsQ9FTA1JVt10L3Rtoaj7H0rmBoC/iMrFfxxKdG3gCqZF6xDzVMnkAAAAASUVORK5CYII=") 1 1,pointer}
+html,body,*{cursor:var(--cur)}
+a,button,button *,.tpJoin,select,label,input[type=range],[data-open],[data-open] *,.vchip,.story,.round,.mini,.tabs button{cursor:var(--curH)!important}
+input:not([type=range]),textarea{cursor:text!important}
+
 @media(max-width:980px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){.hero,.grid,.two{grid-template-columns:minmax(0,1fr)}.side{position:static}.orb{width:min(240px,60vw)}.orbBox{order:-1}}
-@media(max-width:640px){.nav{position:fixed;top:auto;bottom:10px;left:0;right:0;justify-content:space-between;padding:6px}.logo,.me{display:none}.tabs{flex:1;justify-content:space-between}.tabs button{padding:10px 6px;font-size:13px}.express{grid-template-columns:minmax(0,1fr)}main{padding-top:18px}.ideas,.trend{grid-template-columns:minmax(0,1fr)}.compose{grid-template-columns:minmax(0,1fr)}.spotArt{height:280px}.spotArt h3{font-size:36px}.toast{bottom:84px}}
-@media(prefers-reduced-motion:reduce){.aura{animation:none}}
+@media(max-width:860px){.hero,.grid,.two{grid-template-columns:minmax(0,1fr)}.side{position:static;padding-top:0}.sideIn{position:static}.cardStack{width:min(220px,58vw)}}
+@media(max-width:640px){
+ .post.pp{grid-template-columns:minmax(0,1fr) 84px}.pthumb{width:84px}
+
+ .nav{position:fixed;top:auto;bottom:10px;left:10px;right:10px;width:auto;margin:0;justify-content:space-between;padding:6px;border-radius:26px}
+ .nav.hide{transform:translateY(calc(100% + 24px))}
+ .toTop{bottom:96px;right:14px;width:48px;height:48px}
+ @keyframes tabIn{from{opacity:0;transform:translateY(10px) scale(.9)}}
+ .logo,.me{display:none}
+ .tabs{flex:1;justify-content:space-between}
+ .tabs button{flex-direction:column;gap:2px;padding:8px 6px;font-size:12px;border-radius:20px;flex:1;min-height:52px}
+ main{padding-top:16px}
+ .hero{border-radius:28px}
+ .compose{grid-template-columns:minmax(0,1fr);border-radius:24px}
+ .ideas,.trend{grid-template-columns:minmax(0,1fr)}
+ .spotArt{height:420px}.spotArt h3{font-size:42px}.spotArt h3 span{font-size:28px}
+ .toast{bottom:88px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv:not(.in){opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
-<nav class="nav glass">
-  <div class="logo"><i></i>vibes</div>
+<nav class="nav glass"><span class="shine" aria-hidden="true"></span>
+  <div class="logo"><i><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></i>vibes</div>
   <div class="tabs" role="tablist">
-    <button role="tab" data-v="now" aria-selected="true">Vibe now</button>
-    <button role="tab" data-v="explore" aria-selected="false">Explore</button>
-    <button role="tab" data-v="plans" aria-selected="false">Plans</button>
-    <button role="tab" data-v="chats" aria-selected="false">Chats<b id="chatN" hidden>0</b></button>
-    <button role="tab" data-v="ideas" aria-selected="false">Ideas</button>
+    <button role="tab" data-v="now" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Vibe now</button>
+    <button role="tab" data-v="plans" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Plans</button>
+    <button role="tab" data-v="chats" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats<b id="chatN" hidden>0</b></button>
+    <button role="tab" data-v="ideas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Ideas</button>
   </div>
   <span class="me" id="meAv"></span>
 </nav>
@@ -184,48 +415,38 @@ label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bott
 <section class="view" id="v-now">
   <div class="hero glass">
     <div>
-      <h1>What's your <em>vibe</em> now?</h1>
-      <p class="kick">Any mood, any desire, in your own words. Set it for the next hour, tonight or the weekend, and people nearby who feel the same will see you glow.</p>
+      <span class="eyebrow">People near you are online</span>
+      <h1>What's your <em>vibe</em> right now?</h1>
+      <p class="kick">Pick a mood for the next hour, tonight or the weekend. People nearby who feel the same will find you.</p>
       <div class="vchips" id="vchips" aria-label="Pick a vibe"></div>
-      <form class="compose" id="vform"><input id="vline" maxlength="80" aria-label="Say a little more" placeholder="Say a little more"><button class="btn">Set my vibe</button></form>
+      <form class="compose" id="vform"><input id="vline" maxlength="80" aria-label="Say a little more" placeholder="Say a little more..."><button class="btn">Set my vibe</button></form>
       <div class="seg" id="seg"></div>
-      <div class="express">
-        <div><label for="energy">Energy: <b id="eLab" style="color:var(--ink)"></b></label><input type="range" id="energy" min="0" max="100" step="5"></div>
-        <div><label>Open to</label><div class="seg" id="openSeg"></div></div>
-      </div>
     </div>
     <div class="orbBox">
-      <div class="orb" id="orb"></div>
+      <div class="cardStack"><div class="pc l" id="pcL"></div><div class="pc r" id="pcR"></div><div class="orb" id="orb"></div><div class="floatChip" id="fchip"></div></div>
       <div class="reach" id="reach"></div>
     </div>
   </div>
 
-  <div class="sec"><h2>Glowing right now</h2><span>Vibe stories from people near you</span></div>
+  <div class="sec"><h2>Glowing <em>right now</em></h2><span>Tap a face to say hi</span></div>
   <div class="stories" id="stories"></div>
 
   <div class="grid">
     <div>
       <div class="sec"><h2>Vibe check</h2><span id="spotCount"></span></div>
-      <div class="spot glass" id="spot"></div>
+      <div class="spotWrap"><div class="spot glass" id="spot"></div></div>
       <div class="sec"><h2>Around you</h2><span>Fresh vibes and plans</span></div>
       <div class="feed" id="feed"></div>
     </div>
-    <aside class="side">
-      <div class="sec"><h2>&nbsp;</h2></div>
-      <div class="panel glass"><h3>Same vibe, near you</h3><p class="sub" id="sameSub"></p><div id="same"></div></div>
-      <div class="panel glass"><h3>Tonight's plans</h3><p class="sub">Small groups, real places.</p><div id="tonight"></div></div>
-    </aside>
+    <aside class="side"><div class="sideIn">
+      <div class="panel glass"><h3>Same vibe, <em>near you</em></h3><p class="sub" id="sameSub"></p><div id="same"></div></div>
+      <div class="panel glass"><h3>Tonight's <em>plans</em></h3><p class="sub"><span class="liveTag">Live tonight</span> Small groups, real places.</p><div id="tonight"></div></div>
+    </div></aside>
   </div>
 </section>
 
-<section class="view" id="v-explore" hidden>
-  <div class="sec" style="margin-top:0"><h2>Every vibe has a place</h2><span>Search, browse, or create a vibe that doesn't exist yet</span></div>
-  <div class="panel glass"><label for="vsearch">Type any vibe</label><input id="vsearch" class="srch" autocomplete="off" placeholder="Try: poetry at midnight, sauna, karaoke, need a hug"><div id="vresults"></div></div>
-  <div id="families"></div>
-</section>
-
 <section class="view" id="v-plans" hidden>
-  <div class="sec" style="margin-top:0"><h2>Vibe plans</h2><span>Join one, or host your own and we'll alert people who share the vibe.</span></div>
+  <div class="sec" style="margin-top:0"><h2>Vibe <em>plans</em></h2><span>Join one, or host your own and we'll alert people who share the vibe.</span></div>
   <div class="plans" id="plans"></div>
   <div class="sec"><h2>Host a plan</h2></div>
   <div class="two">
@@ -238,8 +459,8 @@ label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bott
       <button class="btn">Post and light it up</button>
     </form>
     <div class="panel glass" style="display:grid;gap:8px;align-content:start">
-      <h3>Who gets the glow</h3>
-      <div class="big" id="pN">0</div>
+      <h3>Who gets the alert</h3>
+      <div class="bigN" id="pN">0</div>
       <p class="sub" id="pTxt" style="margin:0"></p>
       <div class="faces" id="pFaces" style="margin-top:8px"></div>
       <p class="note">Only people who set this vibe, or love it on their profile, inside your radius are alerted. The exact spot shows only after someone joins.</p>
@@ -253,17 +474,17 @@ label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bott
 </section>
 
 <section class="view" id="v-ideas" hidden>
-  <div class="sec" style="margin-top:0"><h2>Where Vibes could go</h2><span>Ideas to grow it beyond this prototype</span></div>
+  <div class="sec" style="margin-top:0"><h2>Where Vibes <em>could go</em></h2><span>Ideas to grow it beyond this prototype</span></div>
   <div class="ideas" id="ideas"></div>
-  <div class="sec"><h2>Design trends used here</h2></div>
+  <div class="sec"><h2>Design choices</h2></div>
   <div class="panel glass">
     <div class="trend">
-      <p><b>Frosted glass.</b> Translucent, blurred panels and a floating pill menu, the look Apple calls Liquid Glass that apps like TikTok and WhatsApp are adopting.</p>
-      <p><b>Living aura gradients.</b> Soft colour glows that drift slowly and change with your vibe, so the whole screen feels like a mood.</p>
-      <p><b>Expressive serif type.</b> Big italic headlines mixed with a clean sans. It feels editorial and a little intimate.</p>
-      <p><b>Story rings.</b> The familiar circle row from Instagram, here showing who is glowing right now.</p>
-      <p><b>Fewer swipes, more intention.</b> Dating apps are moving away from endless swiping toward prompts, shared intent and small groups. A spark comes with a reason to talk.</p>
-      <p><b>Dark, warm palette.</b> Near-black wine with blush and rose. Red and pink are linked with attraction and romance, and the dark ground keeps it sensual rather than loud.</p>
+      <p><b>Warm, light canvas.</b> Cream background and white cards, like Hinge and Bumble. It feels friendly and safe, which matters on a dating app.</p>
+      <p><b>Photo-first profile cards.</b> One big card per person with name, age and distance on top, the way people expect to meet someone in an app.</p>
+      <p><b>Prompt cards.</b> A question and answer under each profile gives an easy reason to start talking.</p>
+      <p><b>Colour that follows your vibe.</b> Soft background glows and your vibe card change colour with the mood you pick.</p>
+      <p><b>Fewer swipes, more intention.</b> A spark comes with icebreakers, and small group plans make meeting less awkward.</p>
+      <p><b>Thumb-friendly on phones.</b> The menu sits at the bottom with icons, and the big buttons are easy to reach with one hand.</p>
     </div>
     <p class="note">Reading: <a href="https://developer.apple.com/design/new-design-gallery-2026">Apple new design gallery</a> · <a href="https://muz.li/blog/whats-changing-in-mobile-app-design-ui-patterns-that-matter-in-2026/">Muzli on 2026 mobile patterns</a> · <a href="https://getstream.io/blog/dating-app-trends/">Stream on dating app trends</a> · <a href="https://www.trendhunter.com/trends/bumble-interface">Bumble's swipe-free redesign</a></p>
   </div>
@@ -272,44 +493,40 @@ label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bott
 </main>
 
 <div class="drawer" id="drawer" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Chat"></div></div>
-<div class="toast glass" id="toast" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<button class="toTop" id="toTop" aria-label="Back to top"><svg class="ringP" viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="tg"><stop offset="0" stop-color="#ff3f6c"/><stop offset="1" stop-color="#ff8a5b"/></linearGradient></defs><circle cx="27" cy="27" r="25"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="cglow" aria-hidden="true"></div>
 
 <script>
 {
 const VIBES=[
- {k:"wine",n:"Wine & deep talk",c:["#ff3d6e","#7a1035"]},
- {k:"dance",n:"Dance tonight",c:["#ff7a3d","#b0174f"]},
- {k:"coffee",n:"Slow coffee date",c:["#e9a36b","#6e2f22"]},
- {k:"stars",n:"Stargazing",c:["#8f6bff","#1d1550"]},
- {k:"adv",n:"Spontaneous adventure",c:["#ffae3d","#a8323e"]},
- {k:"learn",n:"Learn something new",c:["#38d6c8","#233a7a"]},
- {k:"food",n:"Late-night food",c:["#ffd166","#b73a2c"]},
- {k:"art",n:"Gallery & art",c:["#f07cc4","#521d63"]}
+ {k:"wine",n:"Wine & deep talk",c:["#ff4f79","#b5179e"]},
+ {k:"dance",n:"Dance tonight",c:["#ff7a3d","#ff3f8e"]},
+ {k:"coffee",n:"Slow coffee date",c:["#d98b4f","#8c4a2f"]},
+ {k:"stars",n:"Stargazing",c:["#7b6bff","#2d2a8f"]},
+ {k:"adv",n:"Spontaneous adventure",c:["#ffae3d","#f0533c"]},
+ {k:"learn",n:"Learn something new",c:["#22c3b4","#2d6be0"]},
+ {k:"food",n:"Late-night food",c:["#ffc24b","#e8553a"]},
+ {k:"art",n:"Gallery & art",c:["#f07cc4","#8b3fd1"]}
 ];
-const FAM={"Romance":["#ff3d6e","#7a1035"],"Night out":["#ff7a3d","#b0174f"],"Chill":["#8f6bff","#1d1550"],"Adventure":["#ffae3d","#a8323e"],"Learn & create":["#38d6c8","#233a7a"],"Food & drink":["#ffd166","#b73a2c"],"Wellness":["#7be0a0","#1f5c4a"],"Deep talk":["#6fa8ff","#2a1b5e"],"Play":["#ff8fd0","#5a1f6e"]};
-const FOF={wine:"Romance",dance:"Night out",coffee:"Romance",stars:"Chill",adv:"Adventure",learn:"Learn & create",food:"Food & drink",art:"Learn & create"};
-VIBES.forEach(v=>v.f=FOF[v.k]);
-[["Candlelit dinner","Romance"],["Slow dance in the kitchen","Romance"],["Love letters & poetry","Romance"],["Flirty and curious","Romance"],["Karaoke chaos","Night out"],["Live music","Night out"],["Rooftop drinks","Night out"],["Comedy club","Night out"],["Sunday reset","Chill"],["Movie night in","Chill"],["Rainy day reads","Chill"],["Lazy picnic","Chill"],["Sunrise hike","Adventure"],["Road trip","Adventure"],["Wild swimming","Adventure"],["Climbing","Adventure"],["Photo walk","Learn & create"],["Write together","Learn & create"],["Jam session","Learn & create"],["Language swap","Learn & create"],["Cook together","Food & drink"],["Street food hunt","Food & drink"],["Cocktail making","Food & drink"],["Yoga & breathe","Wellness"],["Run club","Wellness"],["Sauna & cold plunge","Wellness"],["Meditation","Wellness"],["Talk about life","Deep talk"],["Philosophy at 2 AM","Deep talk"],["Need a listener","Deep talk"],["Dreams & big plans","Deep talk"],["Board games","Play"],["Gaming duo","Play"],["Pickup football","Play"],["Arcade night","Play"]].forEach(([n,f],i)=>VIBES.push({k:"x"+i,n,f,c:FAM[f]}));
-const ALLV=()=>VIBES.concat(S.custom||[]);
-const V=k=>ALLV().find(v=>v.k===k)||VIBES[0];
-const hash=s=>{let x=7;for(const ch of s)x=(x*31+ch.charCodeAt(0))%9973;return x};
-const ELAB=e=>e<25?"Calm":e<50?"Easy-going":e<75?"Playful":"Wild";
-const OPEN=["Date","Friends","Group","Anything"];
+const SCENE={wine:"1510812431401-41d2bd2722f3",dance:"1470229722913-7c0e2dbbafd3",coffee:"1495474472287-4d71bcdd2085",stars:"1419242902214-272b3f66ee7a",adv:"1507525428034-b723cf961d3e",learn:"1565193566173-7a0ee3dbe261",food:"1569718212165-3a8278d5f624",art:"1531058020387-3be344556be6"};
+const IMG=(id,w,h)=>`https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&crop=faces&auto=format&q=75`;
+const pimg=(id,w,h,cls)=>id?`<img class="${cls||"ph"}" src="${IMG(id,w,h)}" alt="" loading="lazy" onerror="this.remove()">`:"";
+const V=k=>VIBES.find(v=>v.k===k)||VIBES[0];
 const PEOPLE=[
- {id:1,n:"Ana",a:27,km:1.2,v:"wine",ver:1,live:1,line:"Found a tiny bar with candles and old jazz. Need a co-conspirator.",pq:"The way to win me over is",pa:"a book recommendation I didn't see coming."},
- {id:2,n:"Rohan",a:29,km:0.8,v:"dance",ver:1,live:1,line:"Salsa social at 9. I lead badly, but with confidence.",pq:"My most irrational fear",pa:"a dance floor with nobody on it."},
- {id:3,n:"Mira",a:25,km:2.4,v:"stars",ver:1,live:0,line:"Clear skies tonight. Driving out of the city lights at 10.",pq:"Together we could",pa:"name a constellation after a bad first date."},
- {id:4,n:"Leo",a:31,km:1.9,v:"wine",ver:0,live:1,line:"Natural wine, long conversation, phones face down.",pq:"I'm looking for",pa:"someone who asks the second question."},
- {id:5,n:"Isha",a:26,km:3.1,v:"art",ver:1,live:1,line:"New light installation opens at 7. Who's coming?",pq:"A perfect Sunday",pa:"gallery, then dumplings, then a nap I don't apologise for."},
- {id:6,n:"Sam",a:28,km:0.5,v:"coffee",ver:1,live:0,line:"Pour-over and people watching, window seat saved.",pq:"Green flags I look for",pa:"kind to waiters, curious about everything."},
- {id:7,n:"Zara",a:30,km:2.0,v:"wine",ver:1,live:1,line:"Wine tasting for two. I'll bring the opinions.",pq:"Don't hate me if I",pa:"ask about your childhood on the first glass."},
- {id:8,n:"Kai",a:27,km:4.2,v:"adv",ver:1,live:1,line:"Night kayak, glowing water. Two spots left.",pq:"I'll know it's a vibe if",pa:"you say yes before I finish the sentence."},
- {id:9,n:"Noor",a:24,km:1.5,v:"food",ver:0,live:1,line:"Midnight ramen crawl. Spice tolerance will be tested.",pq:"I geek out on",pa:"broth. Ask me anything."},
- {id:10,n:"Theo",a:33,km:2.7,v:"learn",ver:1,live:0,line:"Beginner pottery night, aprons and terrible bowls guaranteed.",pq:"Teach me",pa:"anything you're quietly obsessed with."},
- {id:11,n:"Lena",a:29,km:3.4,v:"dance",ver:1,live:1,line:"Disco house till late. Glitter optional, joy mandatory.",pq:"My love language",pa:"sending you the song that's stuck in my head."},
- {id:12,n:"Dev",a:30,km:1.1,v:"stars",ver:1,live:1,line:"Telescope on the roof. Saturn is out tonight.",pq:"The key to my heart",pa:"patience, and a thermos of hot chocolate."}
+ {id:1,ph:"1494790108377-be9c29b29330",n:"Ana",a:27,km:1.2,v:"wine",ver:1,live:1,line:"Found a tiny bar with candles and old jazz. Need a co-conspirator.",pq:"The way to win me over is",pa:"a book recommendation I didn't see coming."},
+ {id:2,ph:"1507003211169-0a1dd7228f2d",n:"Rohan",a:29,km:0.8,v:"dance",ver:1,live:1,line:"Salsa social at 9. I lead badly, but with confidence.",pq:"My most irrational fear",pa:"a dance floor with nobody on it."},
+ {id:3,ph:"1438761681033-6461ffad8d80",n:"Mira",a:25,km:2.4,v:"stars",ver:1,live:0,line:"Clear skies tonight. Driving out of the city lights at 10.",pq:"Together we could",pa:"name a constellation after a bad first date."},
+ {id:4,ph:"1500648767791-00dcc994a43e",n:"Leo",a:31,km:1.9,v:"wine",ver:0,live:1,line:"Natural wine, long conversation, phones face down.",pq:"I'm looking for",pa:"someone who asks the second question."},
+ {id:5,ph:"1534528741775-53994a69daeb",n:"Isha",a:26,km:3.1,v:"art",ver:1,live:1,line:"New light installation opens at 7. Who's coming?",pq:"A perfect Sunday",pa:"gallery, then dumplings, then a nap I don't apologise for."},
+ {id:6,ph:"1506794778202-cad84cf45f1d",n:"Sam",a:28,km:0.5,v:"coffee",ver:1,live:0,line:"Pour-over and people watching, window seat saved.",pq:"Green flags I look for",pa:"kind to waiters, curious about everything."},
+ {id:7,ph:"1544005313-94ddf0286df2",n:"Zara",a:30,km:2.0,v:"wine",ver:1,live:1,line:"Wine tasting for two. I'll bring the opinions.",pq:"Don't hate me if I",pa:"ask about your childhood on the first glass."},
+ {id:8,ph:"1539571696357-5a69c17a67c6",n:"Kai",a:27,km:4.2,v:"adv",ver:1,live:1,line:"Night kayak, glowing water. Two spots left.",pq:"I'll know it's a vibe if",pa:"you say yes before I finish the sentence."},
+ {id:9,ph:"1517841905240-472988babdf9",n:"Noor",a:24,km:1.5,v:"food",ver:0,live:1,line:"Midnight ramen crawl. Spice tolerance will be tested.",pq:"I geek out on",pa:"broth. Ask me anything."},
+ {id:10,ph:"1519085360753-af0119f7cbe7",n:"Theo",a:33,km:2.7,v:"learn",ver:1,live:0,line:"Beginner pottery night, aprons and terrible bowls guaranteed.",pq:"Teach me",pa:"anything you're quietly obsessed with."},
+ {id:11,ph:"1524504388940-b1c1722653e1",n:"Lena",a:29,km:3.4,v:"dance",ver:1,live:1,line:"Disco house till late. Glitter optional, joy mandatory.",pq:"My love language",pa:"sending you the song that's stuck in my head."},
+ {id:12,ph:"1492562080023-ab3db95bfbce",n:"Dev",a:30,km:1.1,v:"stars",ver:1,live:1,line:"Telescope on the roof. Saturn is out tonight.",pq:"The key to my heart",pa:"patience, and a thermos of hot chocolate."}
 ];
-[[30,"Date"],[80,"Anything"],[20,"Date"],[35,"Date"],[55,"Group"],[15,"Friends"],[60,"Date"],[90,"Group"],[70,"Anything"],[45,"Friends"],[95,"Group"],[25,"Date"]].forEach(([e,o],i)=>{PEOPLE[i].e=e;PEOPLE[i].o=o});
 const PLANS=[
  {id:101,t:"Candlelit wine & jazz",v:"wine",w:"Tonight, 8:30 PM",p:"Velvet Room",km:1.3,max:6,host:1,g:[4,7]},
  {id:102,t:"Salsa social for beginners",v:"dance",w:"Tonight, 9:00 PM",p:"Casa Ritmo",km:0.9,max:20,host:2,g:[11,9,5,6]},
@@ -330,61 +547,67 @@ const IDEAS=[
  ["Venue partners","Bars, galleries and studios post plans and offer perks to people who arrive through Vibes. A clear way to earn money.","Business"],
  ["Vibes+ membership","See who sparked you, host bigger plans, and set your vibe in another city before you travel.","Business"],
  ["Weekly vibe drop","Each Thursday the app suggests three weekend plans from people who match you.","Growth"],
- ["Vibe in your own words","Anyone can type a vibe that doesn't exist yet. In the real app, AI would read it and match it with similar vibes, so even niche desires find people.","Core"],
- ["Vibe trends","See which vibes are rising in your city tonight, like a live mood map of the neighbourhood.","Growth"],
  ["Launch in one city","Start with one city and a few vibes so every alert has real people behind it.","Growth"]
 ];
 const ICE={wine:["Red, white or orange wine? Defend your answer","Best conversation you've had over a glass?","Candles and jazz, or a loud bar and big laughs?"],dance:["What song gets you on the floor instantly?","Lead, follow, or wild improvisation?","Rate your dance skills, 1 to disco legend"],coffee:["Window seat or corner table?","What's your order, and what does it say about you?","Best café you've ever stumbled into?"],stars:["Know any constellations, or shall we invent some?","Ever seen a shooting star? What did you wish?","Hot chocolate or something stronger on a cold roof?"],adv:["Most spontaneous thing you've ever said yes to?","Glowing water. Have you seen it before?","Sunrise or midnight adventures?"],food:["Spice tolerance, honestly, out of 10?","The one dish you'd cross the city for","Ramen, tacos or dumplings at midnight?"],art:["Last thing you saw that stopped you in your tracks?","Do you read the little wall labels or skip them?","If you could live inside one painting, which one?"],learn:["What are you quietly obsessed with lately?","Best thing someone ever taught you?","Would you rather be good at it, or have fun being bad?"]};
 const KEY="vibes-proto-v3";
-const fresh=()=>({custom:[],energy:40,open:"Date",react:{},vibe:"wine",line:"Looking for a cosy wine bar and someone who asks good questions",until:"Tonight",set:true,sparked:[],passed:[],joined:[],mine:[],chats:{},unread:0,seenStory:[],toasted:false});
+const fresh=()=>({vibe:"wine",line:"Looking for a cosy wine bar and someone who asks good questions",until:"Tonight",set:true,sparked:[],passed:[],joined:[],mine:[],chats:{},unread:0,seenStory:[],toasted:false});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const P=id=>PEOPLE.find(p=>p.id===id);
-const av=(p,sz)=>{const v=V(p.v);return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.6),${v.c[0]} 38%,${v.c[1]})">${esc(p.n[0])}</span>`};
+const av=(p,sz)=>{const v=V(p.v);return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),transparent 55%),linear-gradient(150deg,${v.c[0]},${v.c[1]})">${esc(p.n[0])}${pimg(p.ph,sz*2,sz*2)}</span>`};
 const sameN=()=>PEOPLE.filter(p=>p.v===S.vibe).length;
-const simPeople=()=>PEOPLE.filter(p=>p.v!==S.vibe&&V(p.v).f===V(S.vibe).f);
-const vcount=v=>PEOPLE.filter(p=>p.v===v.k).length+(v.custom?1:3+hash(v.n)%58);
-const chip=v=>`<button class="vchip" data-vibe="${v.k}" aria-pressed="${S.vibe===v.k}"><i style="background:radial-gradient(circle at 30% 30%,#fff,${v.c[0]} 45%,${v.c[1]})"></i>${esc(v.n)}<small>${vcount(v)}</small></button>`;
+const HEART=`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.5.7-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
 
 function applyAura(){const v=V(S.vibe),r=document.documentElement.style;r.setProperty("--a1",v.c[0]);r.setProperty("--a2",v.c[1])}
 function renderHero(){
- const top=VIBES.slice(0,8).concat(S.custom);if(!top.some(v=>v.k===S.vibe))top.unshift(V(S.vibe));
- $("vchips").innerHTML=top.map(v=>`<button class="vchip" data-vibe="${v.k}" aria-pressed="${S.vibe===v.k}"><i style="background:radial-gradient(circle at 30% 30%,#fff,${v.c[0]} 45%,${v.c[1]})"></i>${esc(v.n)}</button>`).join("")+`<button class="vchip chip-more" data-goexplore><i style="background:var(--glass2);display:grid;place-items:center;font-style:normal">+</i>Any vibe</button>`;
- if(document.activeElement!==$("energy"))$("energy").value=S.energy;$("eLab").textContent=ELAB(S.energy);
- $("openSeg").innerHTML=OPEN.map(o=>`<button type="button" data-opento="${o}" aria-pressed="${S.open===o}">${o}</button>`).join("");
+ $("vchips").innerHTML=VIBES.map(v=>`<button class="vchip" data-vibe="${v.k}" aria-pressed="${S.vibe===v.k}"><i style="background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.6),transparent 55%),linear-gradient(150deg,${v.c[0]},${v.c[1]})"></i>${v.n}</button>`).join("");
  $("seg").innerHTML=["Next hour","Tonight","This weekend"].map(u=>`<button type="button" data-until="${u}" aria-pressed="${S.until===u}">${u}</button>`).join("");
  if(document.activeElement!==$("vline"))$("vline").value=S.line;
  const near=40+S.vibe.length*9;
- $("orb").innerHTML=`<div>${esc(V(S.vibe).n)}<small>${S.set?"Glowing":"Not set yet"} · ${esc(S.until.toLowerCase())}<br>${ELAB(S.energy)} · open to ${esc(S.open.toLowerCase())}</small></div>`;
- $("reach").innerHTML=S.set?`Visible to <b>${near} people</b> within 5 km. <b>${sameN()}</b> share this vibe${simPeople().length?`, <b>${simPeople().length}</b> more feel something close`:""}.`:`Add a line if you like, then press <b>Set my vibe</b> to start glowing.`;
+ const mates=PEOPLE.filter(p=>p.v===S.vibe),pick=mates.concat(PEOPLE.filter(p=>p.v!==S.vibe));
+ $("pcL").innerHTML=pimg(pick[0].ph,400,540)+`<span>${esc(pick[0].n)}, ${pick[0].a}</span>`;
+ $("pcR").innerHTML=pimg(pick[1].ph,400,540)+`<span>${esc(pick[1].n)}, ${pick[1].a}</span>`;
+ $("fchip").innerHTML=`<span class="faces">${mates.slice(0,3).map(p=>av(p,30)).join("")}</span><span><em>${mates.length}</em> share your vibe</span>`;
+ $("orb").innerHTML=pimg(SCENE[S.vibe],500,680)+`<div class="top"><span class="pill${S.set?" on":""}">${S.set?"Live":"Not set yet"}</span><span class="pill">${esc(S.until)}</span></div><span class="big">✦</span><div class="t">${esc(V(S.vibe).n)}<small>${esc(S.line)}</small></div>`;
+ $("reach").innerHTML=S.set?`Visible to <b>${near} people</b> within 5 km. <b>${sameN()}</b> share this vibe right now.`:`Add a line if you like, then press <b>Set my vibe</b> to go live.`;
  $("meAv").innerHTML=av({n:"You",v:S.vibe},44);
 }
 function renderStories(){
  const order=[...PEOPLE].sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe)||b.live-a.live);
  $("stories").innerHTML=order.map(p=>{const v=V(p.v);return `<button class="story" data-open="${p.id}"><span class="ring${S.seenStory.includes(p.id)?" seen":""}" style="--r1:${v.c[0]};--r2:${v.c[1]}">${av(p,66)}</span>${esc(p.n)}</button>`}).join("");
 }
+let lastSpot=null;
 const queue=()=>PEOPLE.filter(p=>!S.passed.includes(p.id)&&!S.sparked.includes(p.id)).sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe)||a.km-b.km);
 function renderSpot(){
  const q=queue();$("spotCount").textContent=q.length?`${q.length} people to meet`:"";
- if(!q.length){$("spot").innerHTML=`<div class="spotBody"><div class="prompt"><p>You've seen everyone glowing near you.</p><small>Change your vibe or check back tonight.</small></div><button class="btn ghost" data-reset-spot>Start over</button></div>`;return}
+ if(!q.length){$("spot").innerHTML=`<div class="spotBody"><div class="prompt"><small>That's everyone for now</small><p>You've seen everyone glowing near you.</p></div><button class="btn ghost" data-reset-spot>Start over</button></div>`;return}
  const p=q[0],v=V(p.v),same=p.v===S.vibe;
- $("spot").innerHTML=`<div class="spotArt" style="background:radial-gradient(120% 90% at 25% 15%,rgba(255,255,255,.35),${v.c[0]} 35%,${v.c[1]} 75%,#12060a)"><div style="display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">${p.live?`<span class="badge live">Glowing now</span>`:""}${p.ver?`<span class="badge">✓ Verified</span>`:""}${same?`<span class="badge">Same vibe as you</span>`:""}<span class="badge">${ELAB(p.e)} · open to ${p.o.toLowerCase()}</span></div><h3>${esc(p.n)}, ${p.a}</h3><div class="meta">${esc(v.n)} · ${p.km.toFixed(1)} km away</div></div></div>
- <div class="spotBody"><p style="margin:0;font-size:17px">“${esc(p.line)}”</p><div class="prompt"><small>${esc(p.pq)}</small><p>${esc(p.pa)}</p></div>
- <div class="acts"><button class="round" data-pass="${p.id}" aria-label="Not now">✕</button><button class="round spark" data-spark="${p.id}" aria-label="Send a spark"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></button><button class="round" data-open="${p.id}" aria-label="Message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></div>`;
+ if(lastSpot!==p.id){lastSpot=p.id;const el=$("spot");el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter")}
+ $("spot").innerHTML=`<div class="spotArt" style="background:radial-gradient(90% 70% at 25% 15%,rgba(255,255,255,.4),transparent 60%),linear-gradient(160deg,${v.c[0]},${v.c[1]})"><span class="ghostL" aria-hidden="true">${esc(p.n[0])}</span>${pimg(p.ph,900,1100)}<div style="display:grid;gap:10px"><div class="badges">${p.live?`<span class="badge live">Online now</span>`:""}${p.ver?`<span class="badge v">✓ Verified</span>`:""}${same?`<span class="badge">✦ Same vibe</span>`:""}</div><h3>${esc(p.n)} <span>${p.a}</span></h3><div class="meta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${p.km.toFixed(1)} km away · ${esc(v.n)}</div></div></div>
+ <div class="acts"><button class="round" data-pass="${p.id}" aria-label="Not now"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="round spark" data-spark="${p.id}" aria-label="Send a spark"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></button><button class="round msg" data-open="${p.id}" aria-label="Message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+ <div class="spotBody"><p class="quote">“${esc(p.line)}”</p><div class="prompt"><small>${esc(p.pq)}</small><p style="padding-right:44px">${esc(p.pa)}</p><button class="heart" data-spark="${p.id}" aria-label="Like this answer">${HEART}</button></div></div>`;
 }
 function renderSide(){
  const s=PEOPLE.filter(p=>p.v===S.vibe).sort((a,b)=>a.km-b.km);
- $("sameSub").textContent=`${s.length} people feel “${V(S.vibe).n.toLowerCase()}” within 5 km.`;
- $("same").innerHTML=s.length?s.map(p=>`<div class="person">${av(p,44)}<div><b>${esc(p.n)}, ${p.a}${p.live?" · now":""}</b><span>${p.km.toFixed(1)} km · ${esc(p.line)}</span></div><button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button></div>`).join(""):`<p class="sub">Nobody with exactly this vibe yet. You're the first to glow.</p>`;
- const sim=simPeople().slice(0,4);if(sim.length)$("same").innerHTML+=`<p class="sub" style="margin:14px 0 4px">Close to your vibe (${esc(V(S.vibe).f)})</p>`+sim.map(p=>`<div class="person">${av(p,44)}<div><b>${esc(p.n)}, ${p.a}</b><span>${esc(V(p.v).n)} · ${p.km.toFixed(1)} km</span></div><button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button></div>`).join("");
+ $("sameSub").innerHTML=`<span class="cnt">${s.length}</span> feeling “${esc(V(S.vibe).n.toLowerCase())}” within 5 km`;
+ const tiles=s.slice(0,6).map(p=>{const v=V(p.v),on=S.sparked.includes(p.id);return `<div class="tile" style="background:linear-gradient(150deg,${v.c[0]},${v.c[1]})"><span class="tL" aria-hidden="true">${esc(p.n[0])}</span><button class="tOpen" data-open="${p.id}" aria-label="Say hi to ${esc(p.n)}">${pimg(p.ph,300,400)}</button>${p.live?`<span class="tDot" title="Online now"></span>`:""}<span class="tInfo"><b>${esc(p.n)}, ${p.a}</b><small>${p.km.toFixed(1)} km away</small></span><button class="tSpark${on?" on":""}" data-spark="${p.id}" aria-label="${on?"Sparked":"Send a spark to "+esc(p.n)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></button></div>`});
+ const pad=(3-tiles.length%3)%3;for(let k=0;k<pad;k++)tiles.push(`<div class="tile ghost"><span>✦</span><small>More glowing soon</small></div>`);
+ $("same").innerHTML=s.length?`<div class="tiles">${tiles.join("")}</div>`:`<p class="sub">Nobody yet. Be the first to glow.</p>`;
  const t=S.mine.concat(PLANS).filter(x=>x.w.startsWith("Tonight")).slice(0,3);
- $("tonight").innerHTML=t.map(x=>`<div class="person">${av({n:x.t,v:x.v},40)}<div><b>${esc(x.t)}</b><span>${esc(x.w.replace("Tonight, ",""))} · ${x.km.toFixed(1)} km</span></div>${x.host===0?`<span class="mini on">Hosting</span>`:`<button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join"}</button>`}</div>`).join("");
+ $("tonight").innerHTML=t.map(x=>{const v=V(x.v),mine=x.host===0,j=S.joined.includes(x.id),n=going(x),pct=Math.min(100,Math.round(n/x.max*100)),left=x.max-n;
+  const faces=(mine?[]:[x.host]).concat(x.g).slice(0,3).map(id=>av(P(id),28)).join("");
+  return `<article class="tp" style="--t:${v.c[0]};background:linear-gradient(135deg,${v.c[0]},${v.c[1]})">${pimg(SCENE[x.v],640,300)}<div class="tpIn">
+   <div class="tpTop"><span class="tpTime"><i></i>${esc(x.w.replace("Tonight, ",""))}</span><span class="tpVibe">${esc(v.n)}</span></div>
+   <b class="tpT">${esc(x.t)}</b><span class="tpMeta">${esc(x.p)} · ${x.km.toFixed(1)} km${left>0&&left<=3?` · <em>${left} spot${left>1?"s":""} left</em>`:""}</span>
+   <div class="tpBot"><span class="faces">${faces}</span><span class="tpGo"><small>${n}/${x.max} going</small><span class="cap"><i style="width:${pct}%"></i></span></span>${mine?`<span class="tpJoin on">Hosting</span>`:`<button class="tpJoin${j?" on":""}" data-join="${x.id}">${j?"✓ Going":"Join"}</button>`}</div>
+  </div></article>`}).join("")+`<button class="seeAll" data-goto="plans">See all plans <span aria-hidden="true">→</span></button>`;
 }
 const going=x=>x.g.length+(x.host?1:0)+(S.joined.includes(x.id)?1:0)+(x.host===0?1:0);
-function post(p){const v=V(p.v);return `<article class="post glass"><header>${av(p,44)}<div><b>${esc(p.n)}</b>${p.ver?" ✓":""}<span> · ${p.km.toFixed(1)} km · ${p.live?"glowing now":"earlier today"}</span></div></header><p>${esc(p.line)}</p><div class="row" style="margin-bottom:10px"><span class="tagv"><i style="width:10px;height:10px;border-radius:50%;background:${v.c[0]}"></i>${esc(v.n)}</span><span class="tagv">${ELAB(p.e)} · open to ${p.o.toLowerCase()}</span></div><div class="row">${[["same","Same vibe"],["curious","Curious"],["moved","This moved me"]].map(([k,l])=>{const on=S.react[p.id]===k;return `<button class="react" data-react="${p.id}:${k}" aria-pressed="${on}">${l} ${2+hash(p.n+k)%23+(on?1:0)}</button>`}).join("")}<button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button><button class="mini" data-open="${p.id}">Message</button></div></article>`}
-function planPost(x){const v=V(x.v),h=P(x.host);return `<article class="post glass" style="background:linear-gradient(135deg,color-mix(in srgb,${v.c[0]} 30%,transparent),color-mix(in srgb,${v.c[1]} 35%,transparent))"><header>${av(h,44)}<div><b>${esc(h.n)}</b> is hosting<span> · ${esc(x.w)}</span></div></header><p style="font:italic 30px/1.1 'Instrument Serif',serif">${esc(x.t)}</p><div class="row"><span class="tagv">${esc(x.p)} · ${x.km.toFixed(1)} km</span><span class="tagv">${going(x)} of ${x.max} going</span><button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join plan"}</button></div></article>`}
+function post(p){const v=V(p.v);return `<article class="post glass pp"><div><header>${av(p,46)}<div><b>${esc(p.n)}</b>${p.ver?` <span style="color:#1d7cf2">✓</span>`:""}<span> · ${p.km.toFixed(1)} km · ${p.live?"online now":"earlier today"}</span></div></header><p>${esc(p.line)}</p><div class="row"><span class="tagv"><i style="width:10px;height:10px;border-radius:50%;background:${v.c[0]}"></i>${esc(v.n)}</span><button class="mini${S.sparked.includes(p.id)?" on":""}" data-spark="${p.id}">${S.sparked.includes(p.id)?"Sparked":"Spark"}</button><button class="mini" data-open="${p.id}">Message</button></div></div><div class="pthumb" style="background:linear-gradient(150deg,${v.c[0]},${v.c[1]})">${pimg(p.ph,220,280)}</div></article>`}
+function planPost(x){const v=V(x.v),h=P(x.host);return `<article class="post glass planP"><div class="band" style="--t:${v.c[0]};background:linear-gradient(135deg,${v.c[0]},${v.c[1]})">${pimg(SCENE[x.v],900,400)}<header>${av(h,40)}<div><b>${esc(h.n)}</b> is hosting<span> · ${esc(x.w)}</span></div></header><p>${esc(x.t)}</p></div><div class="row"><span class="tagv">${esc(x.p)} · ${x.km.toFixed(1)} km</span><span class="tagv">${going(x)} of ${x.max} going</span><button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join plan"}</button></div></article>`}
 function renderFeed(){
  const ppl=[...PEOPLE].sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe)||a.km-b.km).slice(0,6);
  const pl=[...PLANS].sort((a,b)=>(b.v===S.vibe)-(a.v===S.vibe));
@@ -393,35 +616,21 @@ function renderFeed(){
 }
 function renderPlans(){
  $("plans").innerHTML=S.mine.concat(PLANS).map(x=>{const v=V(x.v),mine=x.host===0;
-  return `<div class="plan glass"><div class="art" style="background:radial-gradient(120% 120% at 20% 10%,rgba(255,255,255,.3),${v.c[0]} 40%,${v.c[1]})"><h3>${esc(x.t)}</h3></div><div class="info"><span>${esc(v.n)} · ${esc(x.w)}</span><span>${esc(x.p)} · ${x.km.toFixed(1)} km · ${mine?"hosted by you":"hosted by "+esc(P(x.host).n)}</span><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="faces">${mine?"":av(P(x.host),34)}${x.g.slice(0,4).map(id=>av(P(id),34)).join("")}</div><span>${going(x)} of ${x.max}</span>${mine?`<span class="mini on">Hosting</span>`:`<button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join"}</button>`}</div></div></div>`}).join("");
+  return `<div class="plan glass"><div class="art" style="--t:${v.c[0]};background:linear-gradient(140deg,${v.c[0]},${v.c[1]})">${pimg(SCENE[x.v],700,340)}<h3>${esc(x.t)}</h3></div><div class="info"><span>${esc(v.n)} · ${esc(x.w)}</span><span>${esc(x.p)} · ${x.km.toFixed(1)} km · ${mine?"hosted by you":"hosted by "+esc(P(x.host).n)}</span><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="faces">${mine?"":av(P(x.host),34)}${x.g.slice(0,4).map(id=>av(P(id),34)).join("")}</div><span>${going(x)} of ${x.max}</span>${mine?`<span class="mini on">Hosting</span>`:`<button class="mini${S.joined.includes(x.id)?" on":""}" data-join="${x.id}">${S.joined.includes(x.id)?"Going":"Join"}</button>`}</div></div></div>`}).join("");
 }
 function reach(){
  const k=$("pVibe").value,r=+$("pRad").value;$("pRadV").textContent=r;
  const n=Math.round((14+k.length*4)*r*.85);$("pN").textContent=n;
- $("pTxt").textContent=`people feeling “${V(k).n.toLowerCase()}” within ${r} km would see your plan light up.`;
- $("pFaces").innerHTML=PEOPLE.filter(p=>p.v===k).concat(PEOPLE.filter(p=>p.v!==k)).slice(0,7).map(p=>av(p,38)).join("");
+ $("pTxt").textContent=`people feeling “${V(k).n.toLowerCase()}” within ${r} km would get an alert about your plan.`;
+ $("pFaces").innerHTML=PEOPLE.filter(p=>p.v===k).concat(PEOPLE.filter(p=>p.v!==k)).slice(0,7).map(p=>av(p,40)).join("");
 }
 function renderChats(){
  const ids=Object.keys(S.chats).map(Number).filter(P);
- $("chats").innerHTML=ids.length?ids.reverse().map(id=>{const p=P(id),m=S.chats[id],last=m[m.length-1];return `<button class="chatRow glass" data-open="${id}">${av(p,52)}<div><b>${esc(p.n)}</b><span>${esc(last[1])}</span></div><span class="tagv">${esc(V(p.v).n)}</span></button>`}).join(""):`<div class="panel glass"><h3>No chats yet</h3><p class="sub">Send a spark from Vibe now and your conversations land here.</p></div>`;
+ $("chats").innerHTML=ids.length?ids.reverse().map(id=>{const p=P(id),m=S.chats[id],last=m[m.length-1];return `<button class="chatRow glass" data-open="${id}">${av(p,54)}<div><b>${esc(p.n)}</b><span>${esc(last[1])}</span></div><span class="tagv">${esc(V(p.v).n)}</span></button>`}).join(""):`<div class="panel glass"><h3>No chats yet</h3><p class="sub">Send a spark from Vibe now and your conversations land here.</p></div>`;
  $("chatN").hidden=!S.unread;$("chatN").textContent=S.unread;
 }
 function renderIdeas(){$("ideas").innerHTML=IDEAS.map(([t,d,g])=>`<div class="idea glass"><h3>${esc(t)}</h3><p>${esc(d)}</p><small>${esc(g)}</small></div>`).join("")}
-function renderExplore(){
- const q=$("vsearch").value.trim(),ql=q.toLowerCase(),tok=ql.split(/[^a-z0-9]+/).filter(w=>w.length>2);
- let r="";
- if(q){const m=ALLV().filter(v=>{const n=v.n.toLowerCase();return n.includes(ql)||tok.some(w=>n.includes(w))||v.f.toLowerCase().includes(ql)});
-  const exact=m.some(v=>v.n.toLowerCase()===ql);
-  r+=m.length?`<p class="sub" style="margin:14px 0 8px">${m.length} matching vibe${m.length>1?"s":""}</p><div class="vwrap">${m.map(chip).join("")}</div>`:`<p class="sub" style="margin:14px 0 0">No one has named this vibe yet. Make it yours.</p>`;
-  if(!exact){const f=m[0]?m[0].f:"Deep talk";r+=`<form class="create glass" id="cvform"><b style="font-size:17px">Create “${esc(q)}” as a new vibe</b><div class="two" style="gap:12px"><div><label for="cvName">Name it</label><input id="cvName" class="srch" style="font-size:16px;padding:10px 16px;min-height:44px" maxlength="40" value="${esc(q)}"></div><div><label for="cvFam">Closest family, so we can match you</label><select id="cvFam" class="srch" style="font-size:16px;padding:10px 16px;min-height:44px">${Object.keys(FAM).map(k=>`<option${k===f?" selected":""}>${esc(k)}</option>`).join("")}</select></div></div><div><label>Its colour</label><div class="sw" id="cvSw">${Object.entries(FAM).map(([k,c],i)=>`<button type="button" data-sw="${i}" aria-pressed="${k===f}" aria-label="${esc(k)} colour" style="background:radial-gradient(circle at 30% 30%,#fff,${c[0]} 45%,${c[1]})"></button>`).join("")}</div></div><button class="btn" style="justify-self:start">Create and glow with it</button></form>`}
- }
- $("vresults").innerHTML=r;
- const fams=Object.keys(FAM).map(f=>[f,ALLV().filter(v=>v.f===f)]);
- const mine=(S.custom||[]);
- $("families").innerHTML=(mine.length?`<div class="fam"><h3><i style="background:var(--a1)"></i>Vibes you created</h3><div class="vwrap">${mine.map(chip).join("")}</div></div>`:"")+fams.map(([f,vs])=>`<div class="fam"><h3><i style="background:radial-gradient(circle at 30% 30%,#fff,${FAM[f][0]} 45%,${FAM[f][1]})"></i>${esc(f)}</h3><div class="vwrap">${vs.map(chip).join("")}</div></div>`).join("");
-}
-function fillPlanVibes(){const cur=$("pVibe").value;$("pVibe").innerHTML=Object.keys(FAM).map(f=>`<optgroup label="${esc(f)}">${ALLV().filter(v=>v.f===f).map(v=>`<option value="${v.k}">${esc(v.n)}</option>`).join("")}</optgroup>`).join("");if(cur)$("pVibe").value=cur}
-function all(){applyAura();renderExplore();renderHero();renderStories();renderSpot();renderSide();renderFeed();renderPlans();renderChats()}
+function all(){applyAura();renderHero();renderStories();renderSpot();renderSide();typeof stickSide==="function"&&stickSide();renderFeed();renderPlans();renderChats()}
 
 let openId=null;
 function openChat(id){
@@ -430,10 +639,10 @@ function openChat(id){
  S.chats[id]=S.chats[id]||[["sys",`You and ${p.n} are ${p.km.toFixed(1)} km apart. ${p.n} is feeling ${V(p.v).n.toLowerCase()}.`]];
  S.unread=0;save();renderChats();renderStories();
  const ice=ICE[p.v]||ICE.wine;
- $("sheet").innerHTML=`<div class="shead">${av(p,44)}<div><b>${esc(p.n)}, ${p.a}${p.ver?" ✓":""}</b><span>${esc(V(p.v).n)} · ${p.live?"glowing now":"seen today"}</span></div><button class="x" data-x aria-label="Close">✕</button></div>
+ $("sheet").innerHTML=`<div class="shead">${av(p,46)}<div><b>${esc(p.n)}, ${p.a}${p.ver?` <span style="display:inline;color:#1d7cf2">✓</span>`:""}</b><span>${esc(V(p.v).n)} · ${p.live?"online now":"seen today"}</span></div><button class="x" data-x aria-label="Close">✕</button></div>
  <div class="msgs" id="msgs">${S.chats[id].map(([w,t])=>`<div class="m ${w==="me"?"me":w==="sys"?"sys":""}">${esc(t)}</div>`).join("")}</div>
  <div class="ice" aria-label="Icebreakers">${ice.map(t=>`<button type="button" data-ice="${esc(t)}">${esc(t)}</button>`).join("")}</div>
- <form class="sendBar" data-chat="${id}"><input id="msgIn" placeholder="Write something warm" aria-label="Message" autocomplete="off"><button class="btn">Send</button></form>`;
+ <form class="sendBar" data-chat="${id}"><input id="msgIn" placeholder="Write something warm..." aria-label="Message" autocomplete="off"><button class="btn">Send</button></form>`;
  $("drawer").hidden=false;const m=$("msgs");m.scrollTop=m.scrollHeight;
 }
 const REPLIES=["Okay, I like where this is going.","Ha, good question. Tell me yours first.","Same vibe for sure. Are you free around 9?","You just made my evening. Where should we meet?"];
@@ -452,16 +661,13 @@ const closeD=()=>{$("drawer").hidden=true;openId=null};
 document.addEventListener("click",e=>{
  const t=e.target,g=s=>t.closest(s);let b;
  if(b=g(".tabs button"))return show(b.dataset.v);
- if(b=g("[data-vibe]")){const ex=!!g("#v-explore");S.vibe=b.dataset.vibe;S.set=ex;save();all();if(ex){show("now");toastMsg(`You're glowing: <b>${esc(V(S.vibe).n)}</b>. ${sameN()} people share it, ${simPeople().length} feel something close.`)}return}
- if(g("[data-goexplore]")){show("explore");return $("vsearch").focus()}
- if(b=g("[data-opento]")){S.open=b.dataset.opento;save();return renderHero()}
- if(b=g("[data-react]")){const[id,k]=b.dataset.react.split(":");S.react[id]=S.react[id]===k?null:k;save();return renderFeed()}
- if(b=g("[data-sw]")){document.querySelectorAll("[data-sw]").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+ if(b=g("[data-vibe]")){S.vibe=b.dataset.vibe;S.set=false;save();return all()}
  if(b=g("[data-until]")){S.until=b.dataset.until;save();return renderHero()}
- if(b=g("[data-spark]")){const id=+b.dataset.spark,p=P(id);if(!S.sparked.includes(id)){S.sparked.push(id);S.chats[id]=S.chats[id]||[["sys",`You sparked ${p.n}'s vibe: “${p.line}”`]];save();all();toastMsg(`Spark sent to <b>${esc(p.n)}</b>. Pick an icebreaker to make it count.`,"Say something",()=>openChat(id))}else openChat(id);return}
- if(b=g("[data-pass]")){S.passed.push(+b.dataset.pass);save();return renderSpot()}
+ if(b=g("[data-spark]")){burst(e.clientX,e.clientY);const id=+b.dataset.spark;if(b.closest("#spot"))return swipe("r",()=>sparkIt(id));return sparkIt(id)}
+ if(b=g("[data-pass]")){const id=+b.dataset.pass;return swipe("l",()=>{S.passed.push(id);save();renderSpot()})}
  if(g("[data-reset-spot]")){S.passed=[];save();return renderSpot()}
  if(b=g("[data-join]")){const id=+b.dataset.join;S.joined=S.joined.includes(id)?S.joined.filter(x=>x!==id):[...S.joined,id];save();all();if(S.joined.includes(id)){const x=PLANS.find(p=>p.id===id);if(x)toastMsg(`You're going to <b>${esc(x.t)}</b>. The group chat and exact spot unlock an hour before.`)}return}
+ if(b=g("[data-goto]"))return show(b.dataset.goto);
  if(b=g("[data-open]"))return openChat(+b.dataset.open);
  if(b=g("[data-ice]")){$("msgIn").value=b.dataset.ice;return $("msgIn").focus()}
  if(g("[data-x]")||t===$("drawer"))return closeD();
@@ -469,16 +675,47 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
 document.addEventListener("submit",e=>{
  e.preventDefault();const f=e.target;
- if(f.id==="vform"){S.line=$("vline").value.trim()||S.line;S.set=true;save();all();toastMsg(`You're glowing: <b>${esc(V(S.vibe).n)}</b>, ${esc(S.until.toLowerCase())}. ${sameN()} people nearby share it.`);return}
- if(f.id==="cvform"){const n=$("cvName").value.trim();if(!n)return;const fam=$("cvFam").value,sw=document.querySelector("[data-sw][aria-pressed=true]"),c=Object.values(FAM)[sw?+sw.dataset.sw:0];const v={k:"c"+Date.now(),n,f:fam,c,custom:1};S.custom.push(v);S.vibe=v.k;S.set=true;save();$("vsearch").value="";fillPlanVibes();all();show("now");toastMsg(`You created <b>${esc(n)}</b> and you're glowing with it. ${simPeople().length} people nearby feel something close.`);return}
+ if(f.id==="vform"){S.line=$("vline").value.trim()||S.line;S.set=true;save();all();toastMsg(`You're live: <b>${esc(V(S.vibe).n)}</b>, ${esc(S.until.toLowerCase())}. ${sameN()} people nearby share it.`);return}
  if(f.dataset.chat){const v=$("msgIn").value.trim();if(v)send(+f.dataset.chat,v);return}
- if(f.id==="pform"){const w=$("pWhen").value,x={id:Date.now(),t:$("pTitle").value.trim()||"Untitled plan",v:$("pVibe").value,w:w==="Tonight"?"Tonight, 8:00 PM":w,p:$("pWhere").value.trim()||"Secret spot",km:0.6,max:+$("pSize").value,host:0,g:[]};S.mine.unshift(x);save();all();scrollTo({top:0,behavior:"smooth"});toastMsg(`Posted. <b>${esc($("pN").textContent)}</b> people nearby just saw it light up.`)}
+ if(f.id==="pform"){const w=$("pWhen").value,x={id:Date.now(),t:$("pTitle").value.trim()||"Untitled plan",v:$("pVibe").value,w:w==="Tonight"?"Tonight, 8:00 PM":w,p:$("pWhere").value.trim()||"Secret spot",km:0.6,max:+$("pSize").value,host:0,g:[]};S.mine.unshift(x);save();all();scrollTo({top:0,behavior:"smooth"});toastMsg(`Posted. <b>${esc($("pN").textContent)}</b> people nearby just got an alert.`)}
 });
-fillPlanVibes();
-$("vsearch").addEventListener("input",renderExplore);
-$("energy").addEventListener("input",e=>{S.energy=+e.target.value;save();renderHero()});
+function sparkIt(id){const p=P(id);if(!S.sparked.includes(id)){S.sparked.push(id);S.chats[id]=S.chats[id]||[["sys",`You sparked ${p.n}'s vibe: “${p.line}”`]];save();all();toastMsg(`Spark sent to <b>${esc(p.n)}</b>. Pick an icebreaker to make it count.`,"Say something",()=>openChat(id))}else openChat(id)}
+function swipe(dir,cb){const el=$("spot");if(el.classList.contains("out-l")||el.classList.contains("out-r"))return;el.classList.add("out-"+dir);setTimeout(()=>{el.style.transition="none";el.classList.remove("out-"+dir);void el.offsetWidth;el.style.transition="";cb()},380)}
+function burst(x,y){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const v=V(S.vibe),cols=[v.c[0],v.c[1],"#ff3f6c","#ffb36b"];for(let i=0;i<16;i++){const s=document.createElement("i"),a=Math.random()*Math.PI*2,d=60+Math.random()*90;s.className="pt";s.textContent=i%3?"✦":"♥";s.style.cssText=`left:${x}px;top:${y}px;color:${cols[i%4]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px;--r:${(Math.random()-.5)*240}deg;font-size:${12+Math.random()*12}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+// soft glow that trails the normal cursor
+if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+ const gl=document.querySelector(".cglow");
+ let x=innerWidth/2,y=innerHeight/2,gx=x,gy=y,moving=false;
+ addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;document.body.classList.add("glow-on");
+  const t=e.target instanceof Element?e.target:document.body;
+  document.body.classList.toggle("glow-card",!!t.closest(".glass,.spot,.plan,.post,.idea,.cardStack"))},{passive:true});
+ document.addEventListener("mouseleave",()=>document.body.classList.remove("glow-on"));
+ (function loop(){gx+=(x-gx)*.08;gy+=(y-gy)*.08;gl.style.transform=`translate3d(${gx}px,${gy}px,0)`;requestAnimationFrame(loop)})();
+ // 3D tilt on the hero card stack
+ const hero=document.querySelector(".hero"),cs=document.querySelector(".cardStack");
+ hero.addEventListener("pointermove",e=>{const r=cs.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;cs.style.transform=`perspective(900px) rotateY(${Math.max(-1,Math.min(1,dx))*12}deg) rotateX(${Math.max(-1,Math.min(1,dy))*-10}deg)`});
+ hero.addEventListener("pointerleave",()=>{cs.style.transform=""});
+}
+// reveal sections as you scroll
+{const els=document.querySelectorAll(".sec,#stories,.spotWrap,#feed,.side .panel,#plans,.two>.panel,#ideas,#chats,.trend");
+ ["stories","feed","plans","ideas","chats"].forEach(id=>$(id).classList.add("stag"));
+ if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const el=en.target;el.classList.add("in");io.unobserve(el);setTimeout(()=>el.classList.add("done"),1400)}}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});els.forEach(el=>{el.classList.add("rv");io.observe(el)})}}
+// hide the menu bar when scrolling down, bring it back when scrolling up
+{const nav=document.querySelector(".nav"),tt2=$("toTop");let last=scrollY,ticking=false,rt;
+ tt2.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+ addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY,d=y-last;
+  nav.classList.toggle("scrolled",y>20);
+  const p=Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight));nav.style.setProperty("--p",p);tt2.style.setProperty("--p",p);tt2.classList.toggle("show",y>700);
+  const phone=innerWidth<=640,showIt=phone?(y<120||d<-6):y<120;
+  if(showIt){if(nav.classList.contains("hide")){nav.classList.remove("hide");if(true){nav.classList.remove("reveal");void nav.offsetWidth;nav.classList.add("reveal");clearTimeout(rt);rt=setTimeout(()=>nav.classList.remove("reveal"),1300)}}}else if(d>6&&$("drawer").hidden)nav.classList.add("hide");
+  if(Math.abs(d)>6)last=y;ticking=false})},{passive:true});
+ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>nav.classList.remove("hide")))}
+function stickSide(){const si=document.querySelector(".sideIn");if(!si)return;const navOff=innerWidth<=640?96:24;si.style.setProperty("--stickTop",Math.min(navOff,innerHeight-si.offsetHeight-24)+"px")}
+function alignSide(){stickSide();const sd=document.querySelector(".side"),sw=document.querySelector(".spotWrap"),g=document.querySelector(".grid");if(innerWidth<=860){sd.style.removeProperty("--sideTop");return}sd.style.setProperty("--sideTop",(sw.getBoundingClientRect().top-g.getBoundingClientRect().top)+"px")}
+addEventListener("resize",alignSide);addEventListener("load",alignSide);document.fonts&&document.fonts.ready.then(alignSide);
+$("pVibe").innerHTML=VIBES.map(v=>`<option value="${v.k}">${v.n}</option>`).join("");
 ["pVibe","pRad"].forEach(id=>$(id).addEventListener("input",reach));
-renderIdeas();all();reach();
+renderIdeas();all();reach();alignSide();
 if(!S.toasted)setTimeout(()=>{S.toasted=true;save();const p=P(7);toastMsg(`<b>${esc(p.n)}</b>, ${p.km.toFixed(1)} km away, just set <b>${esc(V(p.v).n)}</b>. Same vibe as you.`,"Say hi",()=>openChat(7))},5000);
 }
 </script>

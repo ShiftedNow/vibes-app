@@ -1,26 +1,31 @@
 {
-  "name": "vibes-app",
-  "version": "0.1.0",
+  "name": "vibes",
+  "version": "1.0.0",
   "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=20.19" },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.0",
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "dev": "npm run dev -w @vibes/web",
+    "dev:mobile": "npm run start -w @vibes/mobile",
+    "build": "npm run build -w @vibes/web",
+    "start": "npm run start -w @vibes/web",
+    "lint": "npm run lint -w @vibes/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @vibes/shared && npm run test -w @vibes/mobile",
+    "test:db": "vitest run --config supabase/tests/vitest.config.mts",
+    "test:e2e": "npm run e2e -w @vibes/web",
+    "test:e2e:mobile": "npm run e2e -w @vibes/mobile",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:env": "node scripts/write-local-env.mjs",
+    "seed": "node scripts/seed-demo.mjs"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "typescript": "^5"
-  }
+    "@supabase/supabase-js": "^2.120.0",
+    "supabase": "3.8.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": { "react": "19.3.0", "react-dom": "19.3.0" }
 }

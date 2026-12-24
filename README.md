@@ -1,58 +1,50 @@
 # Vibes
 
-A social and dating platform built around one question: **What's your vibe now?**
-People set a vibe (any mood or desire, in their own words), and meet people nearby who feel the same.
+**What's your vibe?** Vibes helps people nearby who feel like doing the same thing meet in real life: in the next hour, tonight, tomorrow, this weekend, or at a time they pick.
 
-Built with **Next.js** (the website) and **Supabase** (accounts, database, photo storage).
+This repository holds the whole product: a website, an iPhone and Android app, and the backend they share.
 
-## What's in stage 1
+| Folder | What it is |
+| --- | --- |
+| `apps/web` | Website: Next.js, TypeScript, Tailwind |
+| `apps/mobile` | Phone app: React Native with Expo, native screens (not a web view) |
+| `packages/shared` | Types, validation, backend calls, live updates, times and colours used by both |
+| `supabase` | Database, security rules, push sending, email templates, database tests |
+| `scripts` | Local settings and demo data |
+| `design/prototype.html` | The original prototype |
 
-- Sign in with an email link (no passwords)
-- Profile: first name, date of birth (18+ only, only age is ever shown), photo, neighbourhood, a line about you
-- **What's your vibe now?** Pick one of 43 vibes in 9 families, or type any vibe and create it
-- Energy (calm to wild), open to (date, friends, group, anything) and how long the vibe lasts
-- People nearby with the same vibe, then people with a similar vibe (same family)
-- Privacy: locations are rounded to about 100 m and never shown; people only ever see a distance like "1.2 km"
+## Run it on your computer
 
-## Set it up (about 15 minutes, once)
+You need [Node](https://nodejs.org) 20.19 or newer and [Docker](https://www.docker.com/products/docker-desktop/) running.
 
-### 1. Create the database
-1. Make a free account at [supabase.com](https://supabase.com) and create a new project. Pick the region closest to your users (London for the UK).
-2. In the project, open **SQL Editor**, paste everything from `supabase/migrations/0001_foundation.sql`, and press **Run**.
-3. Open **Authentication → URL Configuration**:
-   - **Site URL**: your live address (for example `https://vibes-app.vercel.app`), or `http://localhost:3000` while testing
-   - **Redirect URLs**: add `http://localhost:3000/auth/callback` and `https://YOUR-LIVE-ADDRESS/auth/callback`
-4. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
-
-### 2. Put it online
-1. Make a free account at [vercel.com](https://vercel.com) and sign in with GitHub.
-2. **Add New → Project**, choose `vibes-app`.
-3. Under **Environment Variables**, add the two values from Supabase:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Press **Deploy**. Vercel gives you a live link. Put that link into Supabase's Site URL and Redirect URLs (step 1.3).
-
-### Run it on your own computer (optional)
 ```bash
-cp .env.example .env.local   # then fill in the two values
 npm install
-npm run dev                   # open http://localhost:3000
+cp supabase/functions/.env.example supabase/functions/.env
+npm run db:start     # local database, sign-in, storage and live updates (slow the first time)
+npm run db:env       # writes the settings files for both apps
+npm run seed         # optional: demo people around Shoreditch, London
+npm run dev          # http://localhost:3000
 ```
 
-## Tests
+Sign in as `you@demo.vibes.test` with the password `vibes-demo-1`, or create your own account. Emails sent locally land at <http://localhost:54324>.
 
-The database rules (18+ only, privacy, nearby matching, custom vibes) are tested on plain Postgres:
-```bash
-psql -d test -f supabase/tests/supabase_stubs.sql
-psql -d test -f supabase/migrations/0001_foundation.sql
-psql -d test -f supabase/tests/foundation_test.sql   # ends with "ALL TESTS PASSED"
-```
+To put the demo people near you: `npm run seed -- --lat 53.48 --lng -2.24`. Demo people carry a "Demo" label everywhere, and the script refuses to touch anything but a local database.
 
-## Coming next
+For the phone app, see [docs/MOBILE.md](docs/MOBILE.md).
 
-- **Stage 2, Connect:** sparks, real-time chat with icebreakers, reactions
-- **Stage 3, Plans:** host and join plans, alerts to people nearby who share the vibe
-- **Stage 4, Trust:** verification, report and block, Share my night, moderation
-- **Stage 5, Launch:** your own domain, then iPhone and Android apps
+| Command | What it does |
+| --- | --- |
+| `npm run dev:mobile` | Starts the phone app's development server |
+| `npm run build`, `npm start` | Builds and runs the website as in production |
+| `npm run db:reset` | Wipes the local database and rebuilds it from the migrations |
+| `npm run db:stop` | Stops the local backend |
+| `npm run lint`, `npm run typecheck` | Code checks |
+| `npm test`, `npm run test:db`, `npm run test:e2e`, `npm run test:e2e:mobile` | Tests, see [docs/TESTING.md](docs/TESTING.md) |
 
-The clickable design prototype is in `design/prototype.html`.
+## Guides
+
+- [Put it online](docs/SETUP.md): Supabase, Vercel, email, push, Google sign-in, moderators, launch checklist
+- [Phone app](docs/MOBILE.md): running on a phone, building, app stores
+- [How it is built](docs/ARCHITECTURE.md): structure, privacy, matching, decisions
+- [Tests](docs/TESTING.md): what is tested and how to run it
+- [Features and known limits](docs/STATUS.md)
