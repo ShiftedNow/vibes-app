@@ -42,6 +42,7 @@ describe("labels", () => {
     const at = (s: string, from: string) => planTime(iso(d(s)), d(from));
     expect(at("2026-06-11T00:50", "2026-06-10T14:00")).toBe("Tonight, 12:50 AM");
     expect(at("2026-06-11T01:00", "2026-06-11T00:30")).toBe("Tonight, 1 AM");
+    expect(at("2026-06-11T20:30", "2026-06-11T01:30")).toBe("Today, 8:30 PM");
     expect(at("2026-06-11T09:00", "2026-06-10T14:00")).toBe("Tomorrow, 9 AM");
     expect(at("2026-06-12T01:00", "2026-06-10T14:00")).toBe("Friday, 1 AM");
   });

@@ -36,7 +36,7 @@ function nightLabel(d: Date, now: Date): string {
 
 export function dayLabel(d: Date, now = new Date()): string {
   const gap = dayGap(now, d);
-  if (gap === 0) return d.getHours() >= 17 ? "Tonight" : "Today";
+  if (gap === 0) return d.getHours() >= 17 && now.getHours() >= 3 ? "Tonight" : "Today"; // at 1 AM, "tonight" is the night you are still in
   if (gap === 1) return "Tomorrow";
   if (gap === -1) return "Yesterday";
   if (gap > 1 && gap < 7) return d.toLocaleDateString("en-GB", { weekday: "long" });
