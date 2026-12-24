@@ -44,12 +44,12 @@ function useLive(userId?: string) {
           if (here.current === to) return;
           toast(n.title, { id: n.type === "message" ? to : n.id, description: n.body ?? undefined, action: { label: "Open", onClick: () => router.push(to) } });
         }, () => refresh("unread")),
-        watchInbox(supabase(), () => refresh("conversations", "unread")),
+        watchInbox(supabase(), userId, () => refresh("conversations", "unread")),
       ];
     });
     const beat = () => { if (document.visibilityState === "visible") void api().touchPresence().catch(() => {}); };
     beat();
-    const t = setInterval(beat, 60_000);
+    const t = setInterval(beat, 120_000);
     document.addEventListener("visibilitychange", beat);
     return () => { off = true; stops.forEach((s) => s()); clearInterval(t); document.removeEventListener("visibilitychange", beat); };
   }, [userId, qc, router]);

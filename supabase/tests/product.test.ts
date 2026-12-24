@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { joinChat, watchNotifications, type Message, type Notification } from "../../packages/shared/src";
-import { admin, cleanUp, connect, inHours, north, ocean, person, sql, until, type TestUser } from "./helpers";
+import { admin, cleanUp, connect, inHours, north, ocean, person, settled, sql, until, type TestUser } from "./helpers";
 
 afterAll(cleanUp);
 const ids = (d: { people: { id: string }[] }) => d.people.map((p) => p.id);
@@ -89,6 +89,20 @@ describe("discovery", () => {
   });
 });
 
+describe("a live vibe", () => {
+  it("follows its owner to a new place, and leaves the map with them", async () => {
+    const [here, there] = [ocean(), ocean()];
+    const [mover, a, b] = await Promise.all([person("Mia", here), person("Ari", here), person("Bea", there)]);
+    await mover.api.publishVibe({ title: "Chess", category: "play", slot: "hour" });
+    expect(ids(await a.api.discover({}))).toEqual([mover.id]);
+    await mover.api.setLocation(there);
+    expect(ids(await a.api.discover({}))).toEqual([]);
+    expect(ids(await b.api.discover({}))).toEqual([mover.id]);
+    await mover.api.clearLocation();
+    expect(ids(await b.api.discover({}))).toEqual([]);
+  });
+});
+
 describe("matching notifications", () => {
   it("tells matching people nearby once, and nobody else", async () => {
     const home = ocean();
@@ -98,13 +112,16 @@ describe("matching notifications", () => {
     ]);
     await off.api.updatePreferences(off.id, { notify_vibes: false });
     await match.api.publishVibe({ title: "Hill walk", category: "adventure", slot: "tonight" });
+    await settled();
     const vibes = async (u: TestUser) => (await u.api.notifications()).filter((n) => n.type === "vibe_match");
     const before = (await vibes(fan)).length; // Match's own vibe already reached the fan
     expect(before).toBe(1);
     await host.api.publishVibe({ title: "Hill walk", category: "adventure", slot: "tonight" });
+    await settled();
     expect((await vibes(match))[0]).toMatchObject({ title: "Someone near you is feeling the same vibe", body: "“Hill walk” tonight" });
     expect((await vibes(host))[0]?.title).toBe("Someone near you is feeling the same vibe");
     await host.api.publishVibe({ title: "Hill walk", category: "adventure", slot: "tonight" });
+    await settled();
     expect(await vibes(match)).toHaveLength(1); // publishing again is not news
     expect(await vibes(fan)).toHaveLength(before);
     for (const u of [off, stranger, far]) expect(await vibes(u), u.name).toEqual([]);
@@ -207,6 +224,7 @@ describe("plans", () => {
 
   it("alerts people whose interests fit, then fills up and opens a group chat", async () => {
     const p = await host.api.createPlan(plan());
+    await settled();
     expect((await a.api.notifications())[0]).toMatchObject({ type: "plan_nearby", title: "New plan near you: Evening walk" });
     expect(await b.api.notifications()).toEqual([]);
     expect((await b.api.plans()).plans.map((x) => x.id)).toContain(p.id);

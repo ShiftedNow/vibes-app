@@ -75,11 +75,11 @@ function useLive(userId?: string) {
         if (n.type.startsWith("spark")) refresh("sparks", "conversations", "person", "discover");
         if (n.type.startsWith("plan")) refresh("plan", "plans", "my-plans");
         if (n.type === "vibe_match") refresh("discover", "feed", "vibes");
-      }, () => refresh("notifications", "unread")), watchInbox(supabase, () => refresh("conversations", "unread"))];
+      }, () => refresh("notifications", "unread")), watchInbox(supabase, userId, () => refresh("conversations", "unread"))];
     });
     const here = () => { if (AppState.currentState !== "background") void api.touchPresence().catch(() => {}); };
     here();
-    const beat = setInterval(here, 60_000), app = AppState.addEventListener("change", (s) => { if (s === "active") { here(); void qc.invalidateQueries(); } });
+    const beat = setInterval(here, 120_000), app = AppState.addEventListener("change", (s) => { if (s === "active") { here(); void qc.invalidateQueries(); } });
     void enablePush(false); // refreshes the phone's address if they said yes before
     return () => { off = true; stops.forEach((f) => f()); clearInterval(beat); app.remove(); };
   }, [userId, qc]);

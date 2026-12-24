@@ -22,32 +22,40 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return (text ? JSON.parse(text) : null) as T;
 }
 
+/** Hands up to 100 pushes to Expo. */
+async function send(batch: Push[]): Promise<{ sent: number; failed: number; gone: string[] }> {
+  const token = Deno.env.get("EXPO_ACCESS_TOKEN"), gone: string[] = [];
+  let sent = 0;
+  try {
+    const r = await fetch(EXPO_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(batch.map((m) => ({ ...m, sound: "default", channelId: "default" }))),
+    });
+    const tickets = ((await r.json()) as { data?: Ticket[] }).data ?? [];
+    batch.forEach((m, n) => {
+      if (tickets[n]?.status === "ok") sent++;
+      else if (tickets[n]?.details?.error === "DeviceNotRegistered") gone.push(m.to);
+    });
+  } catch (e) { console.error("Expo push failed", e instanceof Error ? e.message : e); }
+  return { sent, failed: batch.length - sent, gone };
+}
+
 Deno.serve(async (req) => {
   const secret = Deno.env.get("PUSH_DISPATCH_SECRET");
   if (!secret) return Response.json({ error: "PUSH_DISPATCH_SECRET is not set" }, { status: 500 });
   if (req.method !== "POST" || !same(req.headers.get("x-push-secret") ?? "", secret)) return Response.json({ error: "Not allowed" }, { status: 401 });
 
-  let queue: Push[];
-  try { queue = await rpc<Push[]>("claim_push_batch", { p_limit: 200 }); }
-  catch (e) { console.error(e); return Response.json({ error: "Could not read the queue" }, { status: 500 }); }
-
-  const gone: string[] = [];
+  const gone: string[] = [], until = Date.now() + 20_000;
   let sent = 0, failed = 0;
-  for (let i = 0; i < queue.length; i += 100) { // Expo takes 100 at a time
-    const batch = queue.slice(i, i + 100);
-    const token = Deno.env.get("EXPO_ACCESS_TOKEN");
-    try {
-      const r = await fetch(EXPO_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify(batch.map((m) => ({ ...m, sound: "default", channelId: "default" }))),
-      });
-      const tickets = ((await r.json()) as { data?: Ticket[] }).data ?? [];
-      batch.forEach((m, n) => {
-        if (tickets[n]?.status === "ok") sent++;
-        else { failed++; if (tickets[n]?.details?.error === "DeviceNotRegistered") gone.push(m.to); }
-      });
-    } catch (e) { failed += batch.length; console.error("Expo push failed", e instanceof Error ? e.message : e); }
+  for (;;) { // batch after batch until the queue is empty; the next call picks up whatever is left
+    let queue: Push[];
+    try { queue = await rpc<Push[]>("claim_push_batch", { p_limit: 500 }); }
+    catch (e) { console.error(e); return Response.json({ error: "Could not read the queue" }, { status: 500 }); }
+    const batches: Push[][] = [];
+    for (let i = 0; i < queue.length; i += 100) batches.push(queue.slice(i, i + 100)); // Expo takes 100 at a time
+    for (const r of await Promise.all(batches.map(send))) { sent += r.sent; failed += r.failed; gone.push(...r.gone); }
+    if (!queue.length || Date.now() > until) break;
   }
   if (gone.length) await rpc("drop_device_tokens", { p_tokens: gone });
   return Response.json({ sent, failed, removed: gone.length });

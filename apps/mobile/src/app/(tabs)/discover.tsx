@@ -49,7 +49,7 @@ export default function Discover() {
         <T v="h3">Kind of vibe</T><Chips label="Kind of vibe" options={(catalog?.categories ?? []).map((c) => ({ value: c.slug, label: c.name, emoji: c.emoji }))} value={f.category ?? null} onChange={(c) => setF({ ...f, category: f.category === c ? null : c })} />
         <T v="h3">Open to</T><Chips label="Open to" options={CONNECTION_TYPES} value={f.connection ?? null} onChange={(c) => setF({ ...f, connection: f.connection === c ? null : c })} />
         <Toggle label="Free right now" hint="Only people who can meet at the moment" value={!!f.available_only} onChange={(v) => setF({ ...f, available_only: v })} />
-        <Button onPress={() => setOpen(false)}>{`Show ${plural(found.data?.total ?? 0, "person", "people")}`}</Button><Button variant="ghost" onPress={() => setF({ when: f.when })}>Clear</Button>
+        <Button onPress={() => setOpen(false)}>{`Show ${found.data?.more ? `${found.data.total}+ people` : plural(found.data?.total ?? 0, "person", "people")}`}</Button><Button variant="ghost" onPress={() => setF({ when: f.when })}>Clear</Button>
       </Sheet>
     </Screen>
   );

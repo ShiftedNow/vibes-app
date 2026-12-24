@@ -78,7 +78,7 @@ export default function Discover() {
           <Group title="Kind of vibe"><Chips size="sm" label="Kind of vibe" options={(catalog?.categories ?? []).map((c) => ({ value: c.slug, label: <><span aria-hidden>{c.emoji}</span>{c.name}</> }))} value={f.category ?? null} onChange={(c) => setF({ ...f, category: f.category === c ? null : c })} /></Group>
           <Group title="Open to"><Chips size="sm" label="Open to" options={CONNECTION_TYPES} value={f.connection ?? null} onChange={(c) => setF({ ...f, connection: f.connection === c ? null : c })} /></Group>
           <Switch label="Free right now" hint="Only people who can meet at the moment" checked={!!f.available_only} onChange={(v) => setF({ ...f, available_only: v })} />
-          <div className="flex justify-between gap-2"><Button variant="ghost" onClick={() => setF({ when: f.when })}>Clear</Button><Button onClick={() => setOpen(false)}>Show {plural(found.data?.total ?? 0, "person", "people")}</Button></div>
+          <div className="flex justify-between gap-2"><Button variant="ghost" onClick={() => setF({ when: f.when })}>Clear</Button><Button onClick={() => setOpen(false)}>Show {found.data?.more ? `${found.data.total}+ people` : plural(found.data?.total ?? 0, "person", "people")}</Button></div>
         </div>
       </Sheet>
     </>
