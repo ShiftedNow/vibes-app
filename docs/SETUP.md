@@ -85,4 +85,5 @@ A Moderation page then appears for you, with reports, plans and people. Use `mod
 - [ ] Someone reads reports every day.
 - [ ] Email sending works to an address outside your team.
 - [ ] Backups are on in Supabase.
+- [ ] You have read [SCALING.md](SCALING.md) and picked a database size for the crowd you expect.
 - [ ] No demo people: `npm run seed` only works locally, so there should be none.

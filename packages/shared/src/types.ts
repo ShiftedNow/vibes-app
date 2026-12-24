@@ -47,7 +47,7 @@ export type DiscoveredPerson = PersonCard & {
   vibe: Vibe; score: number; same_vibe: boolean; shared_interests: string[]; distance_km: number | null; cell: Cell | null;
   bio: string | null; prompt: Prompt | null; relationship: Relationship;
 };
-export type Discovery = { needs_location: boolean; radius_km?: number; total?: number; people: DiscoveredPerson[] };
+export type Discovery = { needs_location: boolean; radius_km?: number; total?: number; more?: boolean; people: DiscoveredPerson[] };
 
 export type Person = PersonCard & {
   bio: string | null; city: string | null; pronouns: string | null; connection_types: ConnectionType[];

@@ -1,6 +1,7 @@
 import { errorMessage, fieldErrors, signUpSchema } from "@vibes/shared";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
+import { MailCheck } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Button, Field, Problem, Screen, T } from "@/components/ui";
@@ -17,7 +18,7 @@ export default function SignUp() {
     setBusy(false);
     if (error) setErrors({ form: errorMessage(error) }); else if (!data.session) setSent(true);
   }
-  if (sent) return <Screen back><T style={{ fontSize: 48, lineHeight: 60 }}>💌</T><T v="h1">Check your inbox</T><T>We sent a link to {email.trim()}. Open it to confirm your email, then come back here and sign in.</T><Button onPress={() => router.replace("/sign-in")}>I confirmed it, sign in</Button></Screen>;
+  if (sent) return <Screen back><MailCheck size={34} color={colors.hot} /><T v="h1">Check your inbox</T><T>We sent a link to {email.trim()}. Open it to confirm your email, then come back here and sign in.</T><Button onPress={() => router.replace("/sign-in")}>I confirmed it, sign in</Button></Screen>;
   const link = (path: string, text: string) => <T style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={() => { if (SITE) void WebBrowser.openBrowserAsync(SITE + path); }}>{text}</T>;
   return (
     <Screen back>

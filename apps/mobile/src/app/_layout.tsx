@@ -1,7 +1,8 @@
-import { DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic } from "@expo-google-fonts/dm-serif-display";
-import { Outfit_400Regular } from "@expo-google-fonts/outfit/400Regular";
-import { Outfit_500Medium } from "@expo-google-fonts/outfit/500Medium";
-import { Outfit_600SemiBold } from "@expo-google-fonts/outfit/600SemiBold";
+import { PauseCircle, Unplug, WifiOff } from "lucide-react-native";
+import { DMSerifDisplay_400Regular_Italic } from "@expo-google-fonts/dm-serif-display/400Regular_Italic";
+import { InstrumentSans_400Regular } from "@expo-google-fonts/instrument-sans/400Regular";
+import { InstrumentSans_500Medium } from "@expo-google-fonts/instrument-sans/500Medium";
+import { InstrumentSans_600SemiBold } from "@expo-google-fonts/instrument-sans/600SemiBold";
 import { focusManager, QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { errorMessage, watchInbox, watchNotifications } from "@vibes/shared";
 import type { Session } from "@supabase/supabase-js";
@@ -22,7 +23,7 @@ void SplashScreen.preventAutoHideAsync();
 const client = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: (n, e) => n < 2 && !/^(P0|28|42)/.test((e as { code?: string }).code ?? "") } } });
 
 export default function Root() {
-  const [fonts, fontError] = useFonts({ DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold });
+  const [fonts, fontError] = useFonts({ DMSerifDisplay_400Regular_Italic, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold });
   const [session, setSession] = useState<Session | null>();
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSession(data.session)).catch(() => setSession(null));
@@ -35,7 +36,7 @@ export default function Root() {
   if (!ready) return null;
   return (
     <SafeAreaProvider><QueryClientProvider client={client}><StatusBar style="dark" />
-      {configured ? <Gate session={session} /> : <Screen><Empty emoji="🔌" title="Not connected yet">This build has no backend address. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then start again.</Empty></Screen>}
+      {configured ? <Gate session={session} /> : <Screen><Empty icon={Unplug} title="Not connected yet">This build has no backend address. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then start again.</Empty></Screen>}
       <Toasts /></QueryClientProvider></SafeAreaProvider>
   );
 }
@@ -47,8 +48,8 @@ function Gate({ session }: { session: Session | null }) {
   useLive(member ? userId : undefined);
   usePushTaps(member);
   if (signedIn && me.isPending) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.bg }}><Loading /></View>;
-  if (signedIn && me.isError) return <Screen><Empty emoji="🛰️" title="No connection" action={<><Button loading={me.isFetching} onPress={() => void me.refetch()}>Try again</Button><Button variant="ghost" onPress={() => void supabase.auth.signOut({ scope: "local" })}>Sign out</Button></>}>{errorMessage(me.error)}</Empty></Screen>;
-  if (signedIn && paused) return <Screen><Empty emoji="⏸️" title="Your account is paused" action={<Button variant="outline" onPress={() => void signOut()}>Sign out</Button>}>{me.data!.suspended_until ? `Something you did broke the community guidelines. You can use Vibes again on ${new Date(me.data!.suspended_until).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.` : "This account has been closed for breaking the community guidelines."}</Empty></Screen>;
+  if (signedIn && me.isError) return <Screen><Empty icon={WifiOff} title="No connection" action={<><Button loading={me.isFetching} onPress={() => void me.refetch()}>Try again</Button><Button variant="ghost" onPress={() => void supabase.auth.signOut({ scope: "local" })}>Sign out</Button></>}>{errorMessage(me.error)}</Empty></Screen>;
+  if (signedIn && paused) return <Screen><Empty icon={PauseCircle} title="Your account is paused" action={<Button variant="outline" onPress={() => void signOut()}>Sign out</Button>}>{me.data!.suspended_until ? `Something you did broke the community guidelines. You can use Vibes again on ${new Date(me.data!.suspended_until).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.` : "This account has been closed for breaking the community guidelines."}</Empty></Screen>;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={!signedIn}><Stack.Screen name="index" /><Stack.Screen name="sign-in" /><Stack.Screen name="sign-up" /><Stack.Screen name="forgot" /></Stack.Protected>
@@ -75,11 +76,11 @@ function useLive(userId?: string) {
         if (n.type.startsWith("spark")) refresh("sparks", "conversations", "person", "discover");
         if (n.type.startsWith("plan")) refresh("plan", "plans", "my-plans");
         if (n.type === "vibe_match") refresh("discover", "feed", "vibes");
-      }, () => refresh("notifications", "unread")), watchInbox(supabase, () => refresh("conversations", "unread"))];
+      }, () => refresh("notifications", "unread")), watchInbox(supabase, userId, () => refresh("conversations", "unread"))];
     });
     const here = () => { if (AppState.currentState !== "background") void api.touchPresence().catch(() => {}); };
     here();
-    const beat = setInterval(here, 60_000), app = AppState.addEventListener("change", (s) => { if (s === "active") { here(); void qc.invalidateQueries(); } });
+    const beat = setInterval(here, 120_000), app = AppState.addEventListener("change", (s) => { if (s === "active") { here(); void qc.invalidateQueries(); } });
     void enablePush(false); // refreshes the phone's address if they said yes before
     return () => { off = true; stops.forEach((f) => f()); clearInterval(beat); app.remove(); };
   }, [userId, qc]);

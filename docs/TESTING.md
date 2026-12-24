@@ -3,13 +3,15 @@
 | Command | Tests | Needs |
 | --- | --- | --- |
 | `npm test` | Shared logic (22) and phone app logic (4) | Nothing |
-| `npm run test:db` | Backend against a real local database (45) | `npm run db:start`, and `supabase/functions/.env` copied from its example |
+| `npm run test:db` | Backend against a real local database (47) | `npm run db:start`, and `supabase/functions/.env` copied from its example |
 | `npm run test:e2e` | Website in a real browser (11) | `db:start`, `db:env`, `npm run build` |
 | `npm run test:e2e:mobile` | Phone app's screens in a phone-sized browser (4) | `db:start`, `db:env` |
 
 The first browser run needs `npx playwright install chromium`. The tests create their own people and remove them afterwards.
 
 After changing an app's settings or code, rebuild before the browser tests. They reuse a server that is already running.
+
+`node scripts/load/run.mjs` measures speed with a very large crowd. See [SCALING.md](SCALING.md).
 
 ## What the backend tests prove
 

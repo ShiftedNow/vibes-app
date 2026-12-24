@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createApi } from "../../packages/shared/src";
-import { account, admin, anon, cleanUp, connect, inHours, north, ocean, person, sql, type TestUser } from "./helpers";
+import { createApi, watchNotifications } from "../../packages/shared/src";
+import { account, admin, anon, cleanUp, connect, inHours, north, ocean, person, sql, until, type TestUser } from "./helpers";
 
 const home = ocean();
 let ana: TestUser, ben: TestUser, eve: TestUser, chat: string;
@@ -98,9 +98,27 @@ describe("messages", () => {
     expect(await eve.api.conversation(chat)).toBeNull();
     await expect(eve.api.sendMessage(chat, "hi", crypto.randomUUID())).rejects.toMatchObject({ code: "P0404" });
     await eve.db.realtime.setAuth();
-    const status = await new Promise<string>((done) => { eve.db.channel(`conversation:${chat}`, { config: { private: true } }).subscribe((s) => { if (s !== "CLOSED") done(s); }); });
-    expect(status).toBe("CHANNEL_ERROR");
+    const join = (topic: string) => new Promise<string>((done) => { eve.db.channel(topic, { config: { private: true } }).subscribe((s) => { if (s !== "CLOSED") done(s); }); });
+    expect(await join(`conversation:${chat}`)).toBe("CHANNEL_ERROR");
+    expect(await join(`user:${ana.id}`)).toBe("CHANNEL_ERROR"); // someone else's live updates
     await eve.db.removeAllChannels();
+  });
+  it("cannot be faked into someone's live updates", async () => {
+    const got: string[] = [];
+    let ready = false;
+    const stop = watchNotifications(ben.db, ben.id, (n) => got.push(n.title), () => { ready = true; });
+    await until(() => ready);
+    const fake = { type: "broadcast", event: "notification", payload: { title: "Fake" } } as const;
+    const ch = ana.db.channel(`user:${ben.id}`, { config: { private: true } });
+    await ch.send(fake).catch(() => {});
+    const own = ben.db.channel(`user:${ben.id}`, { config: { private: true } });
+    await own.send(fake).catch(() => {});
+    const open = ana.db.channel(`user:${ben.id}`); // a public channel of the same name
+    await new Promise((r) => { open.subscribe(r); setTimeout(r, 3000); });
+    await open.send(fake).catch(() => {});
+    await new Promise((r) => setTimeout(r, 800));
+    expect(got).toEqual([]);
+    stop(); await ana.db.removeAllChannels();
   });
   it("can only be deleted by their sender", async () => {
     const m = (await ana.api.messages(chat)).find((x) => x.body === "Our secret")!;

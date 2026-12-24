@@ -1,70 +1,58 @@
 @import "tailwindcss";
 
-/* Vibes look, from the prototype: cream canvas, white cards, serif headlines,
-   a coral accent, and a soft glow that follows the vibe you pick (--a1, --a2). */
+/* The Vibes look: warm off-white, near-black ink, one coral accent, and one deep colour per kind of
+   vibe (packages/shared/src/theme.ts). Coral is for the main action, ink for what is selected. */
 @theme {
-  --color-bg: #fbf6f2;
+  --color-bg: #faf9f7;
   --color-card: #ffffff;
-  --color-sunken: #f7f0ec;
-  --color-ink: #1e1317;
-  --color-mute: #6b5a60;
-  --color-dim: #75656b;
-  --color-line: #efe4df;
-  --color-hot: #ff3f6c;
-  --color-hot-text: #d11f4e;
-  --color-hot-soft: #ffecf0;
-  --color-live: #20c977;
+  --color-sunken: #f3f1ee;
+  --color-ink: #1a171c;
+  --color-mute: #57525c;
+  --color-dim: #6b6670;
+  --color-line: #e7e4df;
+  --color-hot: #d81f48;
+  --color-hot-text: #c4183f;
+  --color-hot-soft: #fdeef1;
+  --color-live: #1fae6b;
   --color-live-text: #0f7a47;
-  --color-verified: #1d6fe0;
-  --color-danger: #c42121;
-  --font-sans: "Outfit Variable", system-ui, sans-serif;
-  --font-serif: "DM Serif Display", Georgia, serif;
-  --radius-card: 1.5rem;
-  --radius-hero: 2.25rem;
-  --shadow-soft: 0 1px 2px rgb(30 19 23 / .05), 0 10px 30px -8px rgb(30 19 23 / .12);
-  --shadow-lift: 0 2px 6px rgb(30 19 23 / .06), 0 30px 60px -20px rgb(30 19 23 / .28);
+  --color-verified: #1d63cf;
+  --color-danger: #b91c1c;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-brand: "DM Serif Display", Georgia, serif;
+  --radius-card: 1rem;
+  --radius-hero: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(26 23 28 / .04);
+  --shadow-lift: 0 2px 4px rgb(26 23 28 / .04), 0 12px 32px -8px rgb(26 23 28 / .14);
   --ease-soft: cubic-bezier(.2, .7, .2, 1);
   --animate-rise: rise .6s var(--ease-soft) both;
-  --animate-pop: pop .5s cubic-bezier(.2, .9, .3, 1.2) both;
+  --animate-pop: pop .3s var(--ease-soft) both;
   --animate-msg: msg .3s cubic-bezier(.2, .8, .3, 1.1) both;
   --animate-pulse-ring: ring 1.8s ease-out infinite;
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-  @keyframes pop { from { opacity: 0; transform: scale(.95) translateY(14px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
   @keyframes msg { from { opacity: 0; transform: translateY(8px) scale(.97); } }
   @keyframes ring { from { box-shadow: 0 0 0 0 rgb(32 201 119 / .5); } to { box-shadow: 0 0 0 9px rgb(32 201 119 / 0); } }
 }
 
-@property --a1 { syntax: "<color>"; inherits: true; initial-value: #ff4f79; }
-@property --a2 { syntax: "<color>"; inherits: true; initial-value: #ff8a5b; }
-@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-
 @layer base {
-  :root { --grad: linear-gradient(135deg, #ec2f60, #f2683f); transition: --a1 .8s, --a2 .8s; }
   body { @apply bg-bg text-ink font-sans antialiased; min-height: 100svh; overflow-x: clip; }
-  h1, h2, h3 { @apply font-serif font-normal; line-height: 1.04; letter-spacing: -.02em; }
+  h1, h2, h3 { @apply font-semibold; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
   button, a, label, select, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   :disabled { cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--color-hot-text); outline-offset: 3px; }
-  ::selection { background: #ffd3dd; }
+  ::selection { background: #fbd5dd; }
 }
 
 @layer components {
-  .aura { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .aura::before, .aura::after { content: ""; position: absolute; border-radius: 50%; }
-  .aura::before { width: 90vmax; height: 90vmax; left: -40vmax; top: -50vmax; background: radial-gradient(circle, color-mix(in srgb, var(--a1) 42%, transparent), transparent 65%); }
-  .aura::after { width: 80vmax; height: 80vmax; right: -42vmax; top: 10vmax; background: radial-gradient(circle, color-mix(in srgb, var(--a2) 32%, transparent), transparent 65%); }
-  .glow-text { background: linear-gradient(100deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
-  .story-ring { background: conic-gradient(from var(--ang), var(--r1), var(--r2), #ffd3a8, var(--r1)); animation: spin-ring 6s linear infinite; }
   .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
-  .field { @apply w-full rounded-2xl border border-line bg-[#fbf7f5] px-4 py-3 text-base text-ink outline-none transition placeholder:text-dim focus:border-hot focus:bg-white min-h-12; }
+  .field { @apply w-full rounded-xl border border-[#d6d2cb] bg-white px-4 py-3 text-base text-ink outline-none transition placeholder:text-dim focus:border-ink focus:ring-3 focus:ring-ink/8 min-h-12; }
   .field[aria-invalid="true"] { border-color: var(--color-danger); }
   .panel { @apply rounded-card border border-line bg-card shadow-soft; }
 }
-@keyframes spin-ring { to { --ang: 360deg; } }
 
 /* Map pins */
-.pin { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; color: #fff; box-shadow: var(--shadow-soft); font: italic 20px var(--font-serif); background-size: cover; background-position: center; padding: 0; }
-.pin-plan { border-radius: 16px; font: 20px var(--font-sans); }
+.pin { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; color: #fff; box-shadow: var(--shadow-lift); font: 600 17px var(--font-sans); background-size: cover; background-position: center; padding: 0; }
+.pin-plan { border-radius: 14px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 
 @media (prefers-reduced-motion: reduce) {

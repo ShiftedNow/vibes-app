@@ -27,15 +27,16 @@ const clock = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "numeric", minu
 const dayGap = (a: Date, b: Date) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400_000);
 
 export const planTime = (iso: string, now = new Date()) => { const d = new Date(iso); return `${nightLabel(d, now)}, ${clock(d)}`; };
+/** The app's day runs until 3 AM, so at 1 AM "tonight" is still going on. */
+const early = (d: Date) => new Date(d.getTime() - 3 * 3600_000);
 /** Like dayLabel, but half past midnight still belongs to the night before. */
 function nightLabel(d: Date, now: Date): string {
-  const early = (x: Date) => new Date(x.getTime() - 3 * 3600_000);
   return d.getHours() < 3 && dayGap(early(now), early(d)) === 0 ? "Tonight" : dayLabel(d, now);
 }
 
 export function dayLabel(d: Date, now = new Date()): string {
   const gap = dayGap(now, d);
-  if (gap === 0) return d.getHours() >= 17 ? "Tonight" : "Today";
+  if (gap === 0) return d.getHours() >= 17 && now.getHours() >= 3 ? "Tonight" : "Today"; // at 1 AM, "tonight" is the night you are still in
   if (gap === 1) return "Tomorrow";
   if (gap === -1) return "Yesterday";
   if (gap > 1 && gap < 7) return d.toLocaleDateString("en-GB", { weekday: "long" });
@@ -51,7 +52,7 @@ export function vibeTimeLabel(v: { slot: Slot; starts_at: string; ends_at: strin
   const minutes = Math.ceil((end.getTime() - now.getTime()) / 60_000);
   if (start <= now && minutes < 90) return `${minutes} min left`;
   if (v.slot === "tonight") return "Tonight";
-  if (v.slot === "tomorrow") return dayGap(now, start) === 1 ? "Tomorrow" : start <= now ? `Until ${clock(end)}` : dayLabel(start, now);
+  if (v.slot === "tomorrow") return dayGap(early(now), start) === 1 ? "Tomorrow" : start <= now ? `Until ${clock(end)}` : dayLabel(start, now);
   if (v.slot === "weekend") return "This weekend";
   return start <= now ? `Until ${dayGap(now, end) === 0 ? clock(end) : `${dayLabel(end, now)}, ${clock(end)}`}` : `${dayLabel(start, now)}, ${clock(start)}`;
 }

@@ -32,7 +32,7 @@ export default function Settings() {
   const Toggle = ({ k, label, hint }: { k: keyof Preferences; label: string; hint?: string }) => <Switch label={label} hint={hint} checked={p[k] as boolean} onChange={(v) => set({ [k]: v })} />;
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
-      <h1 className="text-6xl">Settings</h1>
+      <h1 className="text-[clamp(1.875rem,3.6vw,2.5rem)]">Settings</h1>
       <Part title="Who can find you">
         <div className="divide-y divide-line">{Toggle({ k: "discoverable", label: "Show me to people nearby", hint: "Off hides you and your vibes from everyone you are not connected with" })}{Toggle({ k: "show_distance", label: "Show my rough distance", hint: "Off also takes you off the map" })}{Toggle({ k: "show_online", label: "Show when I am online" })}</div>
         <p className="mt-4 mb-2 font-semibold">How far to look</p><Chips size="sm" label="How far to look" options={RADIUS_STEPS.map((r) => ({ value: String(r), label: `${r} km` }))} value={String(Number(p.radius_km))} onChange={(r) => set({ radius_km: Number(r) })} />
@@ -46,4 +46,4 @@ export default function Settings() {
     </div>
   );
 }
-const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="panel p-6"><h2 className="mb-3 text-3xl">{title}</h2>{children}</section>;
+const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="panel p-6"><h2 className="mb-3 text-xl">{title}</h2>{children}</section>;

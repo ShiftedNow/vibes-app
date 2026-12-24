@@ -1,39 +1,50 @@
+import { EyeOff, Flag, Lock, Sun, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Logo, Star } from "@/components/brand";
 import { Button } from "@/components/ui";
+import { VibeTile } from "@/components/vibe-icon";
 
 const EXAMPLES = [
-  { t: "Coffee & conversation", w: "Next hour", c: ["#d98b4f", "#8c4a2f"], e: "☕" },
-  { t: "Let's go out", w: "Tonight", c: ["#ff7a3d", "#ff3f8e"], e: "🪩" },
-  { t: "Startup & business ideas", w: "Tomorrow", c: ["#4f7cff", "#1fb6a6"], e: "💡" },
-  { t: "Want to explore", w: "This weekend", c: ["#ffae3d", "#f0533c"], e: "🧭" },
+  { t: "Coffee and conversation", w: "Next hour", c: "food-drink" },
+  { t: "Live music, then dumplings", w: "Tonight", c: "night-out" },
+  { t: "Talk through a startup idea", w: "Tomorrow", c: "ideas" },
+  { t: "Long walk, no rush", w: "This weekend", c: "adventure" },
 ];
 const STEPS = [
-  ["Set your vibe", "A walk, a gig, a chat about startups. Say it for the next hour, tonight, tomorrow or the weekend. It disappears by itself."],
-  ["See who feels the same", "People nearby with a similar vibe, best match first. You only ever see a rough distance, never where someone is."],
-  ["Send a spark, or join a plan", "A spark opens a chat when they say yes. Plans are small groups in real places, with the exact spot shared only with people who are going."],
+  { icon: Sun, t: "Set your vibe", d: "A walk, a gig, a chat about startups. Say it for the next hour, tonight, tomorrow or the weekend. It disappears by itself." },
+  { icon: UsersRound, t: "See who feels the same", d: "People nearby with a similar vibe, best match first. Browse them as cards or on a map." },
+  { icon: Star, t: "Send a spark, or join a plan", d: "A spark opens a chat when they say yes. Plans are small groups meeting in real places." },
+];
+const SAFETY = [
+  { icon: EyeOff, t: "Your exact position stays private", d: "Other people only ever see a rough distance." },
+  { icon: Lock, t: "Meeting points are for people who are going", d: "Everyone else sees the area, not the spot." },
+  { icon: Flag, t: "Block and report from any profile", d: "Reports go to our team. The other person never learns who sent one." },
 ];
 export default function Landing() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5">
-      <header className="flex items-center justify-between"><Logo /><div className="flex gap-2"><Button asChild variant="ghost" size="sm"><Link href="/login">Sign in</Link></Button><Button asChild variant="dark" size="sm"><Link href="/register">Join</Link></Button></div></header>
-      <main>
-        <section className="mt-8 grid items-center gap-12 rounded-hero border border-line bg-card p-[clamp(1.5rem,5vw,4rem)] shadow-soft lg:grid-cols-[1.25fr_1fr]">
+    <>
+      <header className="border-b border-line bg-white"><div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6"><Logo />
+        <div className="flex gap-2"><Button asChild variant="ghost" size="sm"><Link href="/login">Sign in</Link></Button><Button asChild variant="dark" size="sm"><Link href="/register">Join</Link></Button></div></div></header>
+      <main className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <section className="grid items-center gap-12 py-[clamp(3rem,8vw,7rem)] lg:grid-cols-[1.15fr_1fr] lg:gap-20">
           <div className="animate-rise">
-            <h1 className="text-[clamp(3.25rem,8vw,6.25rem)] leading-[.95]">What&apos;s your <em className="glow-text">vibe?</em></h1>
-            <p className="mt-6 max-w-[42ch] text-lg text-mute">Vibes connects you with people nearby who feel like doing the same thing. For tonight, tomorrow or this weekend.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/register">Set your first vibe</Link></Button><Button asChild size="lg" variant="outline"><Link href="/login">I have an account</Link></Button></div>
+            <h1 className="text-[clamp(3rem,7.4vw,5.5rem)] leading-[.98] tracking-[-.045em]">What’s your vibe?</h1>
+            <p className="mt-6 max-w-[40ch] text-[clamp(1.125rem,1.6vw,1.3rem)] text-mute">Meet people nearby who feel like doing the same thing. Tonight, tomorrow or this weekend.</p>
+            <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/register">Set your first vibe</Link></Button><Button asChild size="lg" variant="outline"><Link href="/login">I have an account</Link></Button></div>
             <p className="mt-6 text-sm text-dim">For people aged 18 and over.</p>
           </div>
-          <div className="grid grid-cols-2 gap-3 max-sm:gap-2" aria-label="Examples of vibes">
-            {EXAMPLES.map((x, i) => <div key={x.t} style={{ background: `linear-gradient(to top, rgb(20 8 12 / .4), transparent 70%), linear-gradient(160deg, ${x.c[0]}, ${x.c[1]})`, animationDelay: `${120 + i * 90}ms` }} className={`flex aspect-4/5 animate-pop flex-col justify-between rounded-[1.75rem] border-[5px] border-white p-4 text-white shadow-lift ${i % 2 ? "translate-y-5" : ""}`}>
-              <span className="self-start rounded-full bg-black/25 px-3 py-1 text-xs font-bold">{x.w}</span><span><span className="text-3xl" aria-hidden>{x.e}</span><span className="mt-1 block font-serif text-2xl leading-[1.05] italic">{x.t}</span></span></div>)}
-          </div>
+          <ul aria-label="Examples of vibes" className="grid gap-3">
+            {EXAMPLES.map((x, i) => <li key={x.t} style={{ animationDelay: `${100 + i * 70}ms` }} className="panel flex animate-pop items-center gap-4 p-4 sm:p-5">
+              <VibeTile category={x.c} className="size-12" /><span className="min-w-0"><b className="block text-lg leading-snug font-semibold tracking-tight">{x.t}</b><span className="text-[15px] text-mute">{x.w}</span></span></li>)}
+          </ul>
         </section>
-        <section className="mt-16 grid gap-5 md:grid-cols-3">{STEPS.map(([t, d]) => <div key={t} className="panel p-7"><Star className="size-6 text-hot" /><h2 className="mt-4 text-3xl">{t}</h2><p className="mt-3 text-mute">{d}</p></div>)}</section>
-        <section className="mt-16 mb-10 text-center"><h2 className="text-[clamp(2.25rem,5vw,3.75rem)]">Less scrolling. <em className="glow-text">More real life.</em></h2><Button asChild size="lg" className="mt-7"><Link href="/register">Join Vibes</Link></Button></section>
+        <section className="border-t border-line py-[clamp(3rem,6vw,5rem)]"><h2 className="max-w-[18ch] text-[clamp(1.875rem,3.6vw,2.75rem)]">From a mood to a plan in a minute</h2>
+          <div className="mt-10 grid gap-x-10 gap-y-9 md:grid-cols-3">{STEPS.map(({ icon: Icon, t, d }) => <div key={t}><Icon className="size-6 text-hot" aria-hidden /><h3 className="mt-4 text-xl">{t}</h3><p className="mt-2 text-mute">{d}</p></div>)}</div></section>
+        <section className="grid gap-x-16 gap-y-8 border-t border-line py-[clamp(3rem,6vw,5rem)] lg:grid-cols-[1fr_1.3fr]"><h2 className="max-w-[14ch] text-[clamp(1.875rem,3.6vw,2.75rem)]">Built for meeting in real life</h2>
+          <ul className="grid gap-6">{SAFETY.map(({ icon: Icon, t, d }) => <li key={t} className="flex gap-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white"><Icon className="size-5" aria-hidden /></span><span><b className="font-semibold">{t}</b><span className="block text-mute">{d}</span></span></li>)}</ul></section>
+        <section className="mb-16 flex flex-wrap items-center justify-between gap-6 rounded-hero bg-ink p-[clamp(1.75rem,5vw,3.5rem)] text-white"><h2 className="text-[clamp(1.75rem,3.6vw,2.75rem)]">Less scrolling. More real life.</h2><Button asChild size="lg" variant="white"><Link href="/register">Join Vibes</Link></Button></section>
       </main>
-      <footer className="flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-line py-7 text-sm text-mute"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/guidelines">Community guidelines</Link></footer>
-    </div>
+      <footer className="border-t border-line py-8"><div className="mx-auto flex max-w-[1200px] flex-wrap gap-x-6 gap-y-2 px-4 text-sm text-mute sm:px-6"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/guidelines">Community guidelines</Link></div></footer>
+    </>
   );
 }

@@ -52,3 +52,5 @@ export const until = async <T>(fn: () => T | undefined | false | Promise<T | und
   const end = Date.now() + ms;
   for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) throw new Error("Timed out waiting"); await new Promise((r) => setTimeout(r, 100)); }
 };
+/** Alerts to nearby people go out in the background, a moment later. Waits until none are left. */
+export const settled = () => until(() => sql("select count(*) from private.jobs") === "0", 15_000);

@@ -24,8 +24,8 @@ export function PhotoPicker({ userId, name, path, onChange }: { userId: string; 
   }
   return (
     <div className="flex items-center gap-5">
-      <button type="button" onClick={() => input.current?.click()} aria-label={path ? "Change your photo" : "Add a photo"} className="relative h-40 w-32 shrink-0 overflow-hidden rounded-[1.75rem] border-[5px] border-white shadow-lift">
-        <Portrait person={{ id: userId, name: name || "?", photo_path: path }} letter="text-6xl" />
+      <button type="button" onClick={() => input.current?.click()} aria-label={path ? "Change your photo" : "Add a photo"} className="relative h-40 w-32 shrink-0 overflow-hidden rounded-card border border-line">
+        <Portrait person={{ id: userId, name: name || "?", photo_path: path }} letter="text-4xl opacity-60" />
         <span className="absolute inset-x-0 bottom-0 grid place-items-center bg-ink/45 py-1.5 text-white">{busy ? <Loader2 className="size-5 animate-spin" /> : <Camera className="size-5" />}</span>
       </button>
       <div><p className="font-semibold">{path ? "Looking good" : "Add a photo of you"}</p><p className="mt-1 text-sm text-mute">People say yes more often when they can see who they are meeting.</p>
@@ -37,7 +37,7 @@ export function PhotoPicker({ userId, name, path, onChange }: { userId: string; 
 
 export function InterestPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { data } = useCatalog();
-  const option = (i: Interest) => ({ value: i.slug, label: <><span aria-hidden>{i.emoji}</span>{i.name}</> });
+  const option = (i: Interest) => ({ value: i.slug, label: i.name });
   return <Chips label="Interests" size="sm" options={(data?.interests ?? []).map(option)} value={value} onChange={(v) => (value.length >= 15 && !value.includes(v) ? toast("15 is the limit. Remove one first.") : onChange(toggleIn(value, v)))} />;
 }
 

@@ -7,7 +7,9 @@ import { admin, cleanUp, connect, env, ocean, person, sql, until } from "./helpe
 type Sent = { to: string; title: string; body: string; data: { conversation_id?: string } };
 const sent: Sent[] = [], secret = "local-secret-for-tests", run = Math.random().toString(36).slice(2);
 const live = `ExponentPushToken[live-${run}]`, dead = `ExponentPushToken[gone-${run}]`;
+let busy = true; // the first call is told to slow down, so every run also proves the retry
 const expo = createServer((req, res) => {
+  if (busy) { busy = false; res.statusCode = 429; return void res.end("{}"); }
   let body = "";
   req.on("data", (d) => (body += d)).on("end", () => {
     const batch = JSON.parse(body) as Sent[];
