@@ -13,11 +13,11 @@ const config: ExpoConfig = {
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
-  backgroundColor: "#fbf6f2",
+  backgroundColor: "#faf9f7",
   ios: { bundleIdentifier: id, supportsTablet: true, config: { usesNonExemptEncryption: false } },
   android: {
     package: id,
-    adaptiveIcon: { foregroundImage: "./assets/icon-front.png", backgroundColor: "#ec2f60" },
+    adaptiveIcon: { foregroundImage: "./assets/icon-front.png", backgroundColor: "#d81f48" },
     blockedPermissions: ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
     softwareKeyboardLayoutMode: "resize",
     // Push on Android needs a Firebase file. Leave this unset to build without push.
@@ -27,10 +27,10 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     ["expo-secure-store", { faceIDPermission: false }],
-    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 150, backgroundColor: "#fbf6f2" }],
+    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 150, backgroundColor: "#faf9f7" }],
     ["expo-location", { locationAlwaysPermission: false, locationAlwaysAndWhenInUsePermission: false, motionUsagePermission: false, locationWhenInUsePermission: "Vibes uses your rough location to show people and plans close enough to meet. Others never see where you are." }],
     ["expo-image-picker", { photosPermission: "Choose a photo for your Vibes profile.", cameraPermission: false, microphonePermission: false }],
-    ["expo-notifications", { icon: "./assets/notification.png", color: "#d11f4e", defaultChannel: "default" }],
+    ["expo-notifications", { icon: "./assets/notification.png", color: "#d81f48", defaultChannel: "default" }],
     ["react-native-maps", maps ? { androidGoogleMapsApiKey: maps } : {}],
   ],
   experiments: { typedRoutes: false },

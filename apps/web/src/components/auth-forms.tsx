@@ -1,5 +1,6 @@
 "use client";
 import { emailSchema, errorMessage, fieldErrors, passwordSchema, signInSchema, signUpSchema } from "@vibes/shared";
+import { KeyRound, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -8,7 +9,7 @@ import { supabase } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/utils";
 
 type Errors = Record<string, string>;
-const Problem = ({ text }: { text?: string }) => (text ? <p role="alert" className="rounded-2xl bg-hot-soft px-4 py-3 font-medium text-danger">{text}</p> : null);
+const Problem = ({ text }: { text?: string }) => (text ? <p role="alert" className="rounded-xl bg-hot-soft px-4 py-3 font-medium text-danger">{text}</p> : null);
 const values = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>; };
 
 function Google() {
@@ -35,7 +36,7 @@ export function LoginForm() {
   }
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      <h1 className="text-4xl">Welcome back</h1>
+      <h1 className="text-3xl">Welcome back</h1>
       {params.get("error") === "oauth" && <Problem text="Google sign-in did not finish. Please try again." />}
       <Problem text={errors.form} />
       {unconfirmed && <Resend email={unconfirmed} />}
@@ -69,13 +70,13 @@ export function RegisterForm() {
     setSentTo(r.data.email);
   }
   if (sentTo) return (
-    <div className="grid gap-4 text-center"><span className="text-5xl" aria-hidden>💌</span><h1 className="text-4xl">Check your inbox</h1>
+    <div className="grid gap-4 text-center"><span aria-hidden className="mx-auto grid size-12 place-items-center rounded-xl bg-sunken text-mute"><MailCheck className="size-5.5" /></span><h1 className="text-3xl">Check your inbox</h1>
       <p className="text-mute">We sent a link to <b className="text-ink">{sentTo}</b>. Open it to confirm your email and set up your profile.</p><Resend email={sentTo} />
       <Link href="/login" className="font-semibold text-hot-text">Back to sign in</Link></div>
   );
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      <h1 className="text-4xl">Find your people</h1>
+      <h1 className="text-3xl">Find your people</h1>
       <Problem text={errors.form} />
       <Field label="Email" error={errors.email}>{(p) => <input {...p} name="email" type="email" autoComplete="email" className="field" />}</Field>
       <Field label="Password" error={errors.password} hint="At least 8 characters, with a letter and a number">{(p) => <input {...p} name="password" type="password" autoComplete="new-password" className="field" />}</Field>
@@ -99,9 +100,9 @@ export function ForgotForm() {
     if (error) return setError(errorMessage(error));
     setSent(true);
   }
-  if (sent) return <div className="grid gap-4 text-center"><span className="text-5xl" aria-hidden>🔑</span><h1 className="text-4xl">Check your inbox</h1><p className="text-mute">If that email has an account, a link to choose a new password is on its way.</p><Link href="/login" className="font-semibold text-hot-text">Back to sign in</Link></div>;
+  if (sent) return <div className="grid gap-4 text-center"><span aria-hidden className="mx-auto grid size-12 place-items-center rounded-xl bg-sunken text-mute"><KeyRound className="size-5.5" /></span><h1 className="text-3xl">Check your inbox</h1><p className="text-mute">If that email has an account, a link to choose a new password is on its way.</p><Link href="/login" className="font-semibold text-hot-text">Back to sign in</Link></div>;
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5"><h1 className="text-4xl">Reset your password</h1><p className="text-mute">We will email you a link to choose a new one.</p>
+    <form onSubmit={submit} noValidate className="grid gap-5"><h1 className="text-3xl">Reset your password</h1><p className="text-mute">We will email you a link to choose a new one.</p>
       <Field label="Email" error={error}>{(p) => <input {...p} name="email" type="email" autoComplete="email" className="field" />}</Field>
       <Button type="submit" loading={busy} size="lg">Send the link</Button><Link href="/login" className="text-center font-semibold text-mute">Back to sign in</Link></form>
   );
@@ -120,7 +121,7 @@ export function NewPasswordForm() {
     await supabase().auth.signOut({ scope: "others" });
     router.replace("/discover");
   }
-  return <form onSubmit={submit} noValidate className="grid gap-5"><h1 className="text-4xl">Choose a new password</h1>
+  return <form onSubmit={submit} noValidate className="grid gap-5"><h1 className="text-3xl">Choose a new password</h1>
     <Field label="New password" error={error} hint="At least 8 characters, with a letter and a number">{(p) => <input {...p} name="password" type="password" autoComplete="new-password" className="field" />}</Field>
     <Button type="submit" loading={busy} size="lg">Save password</Button></form>;
 }

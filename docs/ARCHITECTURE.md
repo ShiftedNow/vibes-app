@@ -29,6 +29,16 @@ Both apps talk to Supabase directly. The rules live in the database, not in the 
 - Search starts at 3 km. People choose when to widen it. The feed ends.
 - Notifications are rows written by real events, never invented. A push is skipped for a chat that is open.
 
+## Speed with a large crowd
+
+- A live vibe carries its owner's rounded position, so finding who is near reads one index and stops after the closest few hundred. It never reads the whole city.
+- Slow work, such as telling people nearby about a new vibe, goes into a queue (`private.jobs`). Three workers empty it every 2 seconds, so the person who pressed the button does not wait.
+- Each person listens to one private live channel. The database sends an event only to the people it concerns.
+- "Online" is kept in a small table that is not written to the crash log, at most once a minute for each person.
+- Clean-up runs in small batches every 5 minutes.
+
+Measurements and limits are in [SCALING.md](SCALING.md).
+
 ## Decisions worth knowing
 
 | Decision | Why, and the cost |

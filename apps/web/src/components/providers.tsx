@@ -10,7 +10,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       {children}
-      <Toaster position="top-center" toastOptions={{ classNames: { toast: "!rounded-2xl !border-0 !bg-ink !text-white !font-sans !shadow-lift !text-[15px]", actionButton: "!bg-white !text-ink !rounded-full !font-semibold !h-9 !px-4" } }} />
+      <Toaster position="top-center" toastOptions={{ classNames: { toast: "!rounded-xl !border-0 !bg-ink !text-white !font-sans !shadow-lift !text-[15px]", actionButton: "!bg-white !text-ink !rounded-lg !font-semibold !h-9 !px-4" } }} />
     </QueryClientProvider>
   );
 }

@@ -22,16 +22,23 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return (text ? JSON.parse(text) : null) as T;
 }
 
+/** Expo takes 600 a second for a project. When it says "slow down" (429) or stumbles, wait and try again. */
+async function post(body: string): Promise<Response> {
+  const token = Deno.env.get("EXPO_ACCESS_TOKEN");
+  for (let n = 0; ; n++) {
+    const r = await fetch(EXPO_URL, { method: "POST", body, headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+    if (n === 3 || (r.status !== 429 && r.status < 500)) return r;
+    await r.body?.cancel();
+    await new Promise((done) => setTimeout(done, 500 * 2 ** n * (1 + Math.random())));
+  }
+}
+
 /** Hands up to 100 pushes to Expo. */
 async function send(batch: Push[]): Promise<{ sent: number; failed: number; gone: string[] }> {
-  const token = Deno.env.get("EXPO_ACCESS_TOKEN"), gone: string[] = [];
+  const gone: string[] = [];
   let sent = 0;
   try {
-    const r = await fetch(EXPO_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify(batch.map((m) => ({ ...m, sound: "default", channelId: "default" }))),
-    });
+    const r = await post(JSON.stringify(batch.map((m) => ({ ...m, sound: "default", channelId: "default" }))));
     const tickets = ((await r.json()) as { data?: Ticket[] }).data ?? [];
     batch.forEach((m, n) => {
       if (tickets[n]?.status === "ok") sent++;

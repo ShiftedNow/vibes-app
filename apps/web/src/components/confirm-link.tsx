@@ -19,7 +19,7 @@ export function ConfirmLink() {
       router.replace(type === "recovery" ? "/auth/reset-password" : type === "email" ? "/onboarding" : "/settings");
     });
   }, [valid, token, type, router]);
-  if (failed || !valid) return <div className="grid gap-4 text-center"><h1 className="text-4xl">This link has expired</h1><p className="text-mute">Links work once and for one hour. If you already used it, just sign in.</p>
+  if (failed || !valid) return <div className="grid gap-4 text-center"><h1 className="text-3xl">This link has expired</h1><p className="text-mute">Links work once and for one hour. If you already used it, just sign in.</p>
     <Button asChild><Link href="/login">Sign in</Link></Button><Link href="/forgot-password" className="font-semibold text-mute">Reset your password instead</Link></div>;
   return <p role="status" className="py-10 text-center text-lg text-mute">One moment, checking your link...</p>;
 }

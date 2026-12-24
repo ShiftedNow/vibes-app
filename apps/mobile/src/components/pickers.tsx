@@ -37,14 +37,14 @@ export function LocationPicker({ onSet }: { onSet?: () => void }) {
 }
 export function InterestPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { data } = useCatalog();
-  return <Chips label="Interests" options={(data?.interests ?? []).map((i) => ({ value: i.slug, label: i.name, emoji: i.emoji }))} value={value} onChange={(v) => (value.length >= 15 && !value.includes(v) ? toast("15 is the limit. Remove one first.") : onChange(toggleIn(value, v)))} />;
+  return <Chips label="Interests" options={(data?.interests ?? []).map((i) => ({ value: i.slug, label: i.name }))} value={value} onChange={(v) => (value.length >= 15 && !value.includes(v) ? toast("15 is the limit. Remove one first.") : onChange(toggleIn(value, v)))} />;
 }
 export function PhotoPicker({ person }: { person: { id: string; name: string; photo_path: string | null } }) {
   const qc = useQueryClient(), [busy, setBusy] = useState(false);
   async function pick() { setBusy(true); try { if (await choosePhoto(person.id)) await qc.invalidateQueries({ queryKey: ["me"] }); } catch (e) { toast(errorMessage(e)); } setBusy(false); }
   return (
     <View style={{ flexDirection: "row", gap: 18, alignItems: "center" }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={person.photo_path ? "Change your photo" : "Add a photo"} onPress={pick} style={[{ width: 112, height: 140, borderRadius: 26, borderWidth: 5, borderColor: "#fff", overflow: "hidden" }, shadow]}><Portrait person={person} letter={56} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={person.photo_path ? "Change your photo" : "Add a photo"} onPress={pick} style={[{ width: 112, height: 140, borderRadius: 16, borderWidth: 1, borderColor: colors.line, overflow: "hidden" }, shadow]}><Portrait person={person} letter={56} /></Pressable>
       <View style={{ flex: 1, gap: 8 }}><T v="strong">{person.photo_path ? "Looking good" : "Add a photo of you"}</T><T v="small">People say yes more often when they can see who they are meeting.</T><Button small variant="outline" loading={busy} onPress={pick} style={{ alignSelf: "flex-start" }}>{person.photo_path ? "Change photo" : "Choose a photo"}</Button></View>
     </View>
   );

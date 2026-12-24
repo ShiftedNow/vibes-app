@@ -50,6 +50,7 @@ describe("labels", () => {
     expect(label("hour", "2026-06-10T13:30", "2026-06-10T14:30")).toBe("30 min left");
     expect(label("tonight", "2026-06-10T17:00", "2026-06-11T03:00")).toBe("Tonight");
     expect(label("tomorrow", "2026-06-11T06:00", "2026-06-12T03:00")).toBe("Tomorrow");
+    expect(vibeTimeLabel({ slot: "tomorrow", starts_at: iso(d("2026-06-11T06:00")), ends_at: iso(d("2026-06-12T03:00")) }, d("2026-06-11T01:30"))).toBe("Tomorrow"); // still up after midnight
     expect(label("weekend", "2026-06-12T17:00", "2026-06-15T03:00")).toBe("This weekend");
     expect(label("custom", "2026-06-12T09:30", "2026-06-12T12:00")).toBe("Friday, 9:30 AM");
     expect(label("hour", "2026-06-10T10:00", "2026-06-10T11:00")).toBe("Ended");

@@ -1,14 +1,15 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { distanceLabel, errorMessage, planTime, plural, clockTime, type PlanDetail } from "@vibes/shared";
-import { CalendarDays, Check, Flag, Heart, Lock, MapPin, MessageCircle, MoreHorizontal, Pencil, Users, X } from "lucide-react";
+import { CalendarDays, Check, EyeOff, Flag, Heart, Lock, MapPin, MessageCircle, MoreHorizontal, Pencil, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, DemoTag, Faces } from "@/components/avatar";
+import { Avatar, DemoTag, Faces, Tag } from "@/components/avatar";
 import { ReportSheet, Verified } from "@/components/people";
-import { planBadge, planBg } from "@/components/plan-card";
+import { planBadge } from "@/components/plan-card";
 import { Button, Confirm, Empty, Field, Menu, Sheet, Skeleton } from "@/components/ui";
+import { VibeTile } from "@/components/vibe-icon";
 import { PLAN_KEYS, useAction, usePlan } from "@/lib/queries";
 import { api } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 export default function PlanPage() {
   const { id } = useParams<{ id: string }>(), q = usePlan(id);
   if (q.isPending) return <Skeleton className="h-[34rem]" />;
-  if (q.isError) return <Empty emoji="🫥" title="This plan is not available" action={<Button asChild><Link href="/plans">See other plans</Link></Button>}>{errorMessage(q.error)}</Empty>;
+  if (q.isError) return <Empty icon={<EyeOff />} title="This plan is not available" action={<Button asChild><Link href="/plans">See other plans</Link></Button>}>{errorMessage(q.error)}</Empty>;
   return <Detail p={q.data} />;
 }
 function Detail({ p }: { p: PlanDetail }) {
@@ -34,11 +35,11 @@ function Detail({ p }: { p: PlanDetail }) {
 
   return (
     <article className="mx-auto max-w-4xl">
-      <header className="relative flex min-h-80 flex-col justify-end overflow-hidden rounded-hero p-[clamp(1.5rem,4vw,2.75rem)] text-white shadow-lift" style={{ background: planBg(p) }}>
-        <span aria-hidden className="absolute -top-4 right-2 text-[13rem] leading-none opacity-30">{p.emoji}</span>
-        <div className="relative"><p className="flex flex-wrap gap-2 text-sm font-bold"><span className="rounded-full bg-black/30 px-3 py-1">{p.category_name}</span>{badge && <span className="rounded-full bg-white px-3 py-1 text-ink">{badge}</span>}<DemoTag show={p.host.is_demo} /></p>
-          <h1 className="mt-4 text-[clamp(2.75rem,7vw,4.75rem)]">{p.title}</h1>
-          <Link href={`/people/${p.host.id}`} className="mt-5 inline-flex items-center gap-3 font-semibold"><Avatar person={p.host} ring online={p.host.online} />{p.is_host ? "Hosted by you" : `Hosted by ${p.host.name}, ${p.host.age}`}{p.host.verified && <span className="rounded-full bg-white p-0.5"><Verified on /></span>}</Link></div>
+      <header className="flex items-start gap-5 max-sm:flex-col">
+        <VibeTile category={p.category} className="size-16 rounded-2xl [&_svg]:size-7" />
+        <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-mute">{p.category_name}{badge && <Tag className="bg-ink text-white">{badge}</Tag>}<DemoTag show={p.host.is_demo} /></p>
+          <h1 className="mt-1.5 text-[clamp(2rem,4.5vw,3rem)]">{p.title}</h1>
+          <Link href={`/people/${p.host.id}`} className="mt-4 inline-flex items-center gap-2.5 font-medium"><Avatar person={p.host} size={36} online={p.host.online} />{p.is_host ? "Hosted by you" : `Hosted by ${p.host.name}, ${p.host.age}`}<Verified on={p.host.verified} /></Link></div>
       </header>
       {p.status === "cancelled" && <p className="mt-5 rounded-2xl bg-hot-soft px-5 py-4 font-semibold text-danger">This plan was cancelled{p.cancel_reason && `: ${p.cancel_reason}`}</p>}
       {p.my_status === "requested" && live && <p className="mt-5 rounded-2xl bg-[#fff3cd] px-5 py-4 text-[#6b4e00]">You asked to join. We will tell you as soon as {p.host.name} answers.</p>}
@@ -48,11 +49,11 @@ function Detail({ p }: { p: PlanDetail }) {
           <div className="panel grid gap-4 p-6">
             <Line icon={<CalendarDays />}><b className="font-semibold">{planTime(p.starts_at)}</b><span className="block text-mute">until {sameDay ? clockTime(p.ends_at) : planTime(p.ends_at)}</span></Line>
             <Line icon={<MapPin />}><b className="font-semibold">{p.area_label}</b>{p.distance_km != null && <span className="block text-mute">{distanceLabel(p.distance_km)}</span>}</Line>
-            {p.private ? <div className="rounded-2xl bg-[#e2f8ee] p-4 text-[#0b5533]"><p className="flex items-center gap-2 text-sm font-semibold"><Lock className="size-4" />Only people who are going see this</p><p className="mt-1.5 text-lg font-semibold">{p.private.meeting_point ?? "No meeting point yet. Agree on one in the chat."}</p>{p.private.meeting_notes && <p>{p.private.meeting_notes}</p>}</div>
+            {p.private ? <div className="rounded-2xl bg-[#e9f7f0] p-4 text-[#0b5533]"><p className="flex items-center gap-2 text-sm font-semibold"><Lock className="size-4" />Only people who are going see this</p><p className="mt-1.5 text-lg font-semibold">{p.private.meeting_point ?? "No meeting point yet. Agree on one in the chat."}</p>{p.private.meeting_notes && <p>{p.private.meeting_notes}</p>}</div>
               : <Line icon={<Lock />}><span className="text-mute">You see the exact meeting point once you are in.</span></Line>}
             {p.description && <p className="border-t border-line pt-4 text-lg whitespace-pre-line">{p.description}</p>}
           </div>
-          {!!p.requests?.length && live && <section className="panel p-6"><h2 className="mb-4 text-3xl">Want to join</h2><ul className="grid gap-4">{p.requests.map((r) => (
+          {!!p.requests?.length && live && <section className="panel p-6"><h2 className="mb-4 text-xl">Want to join</h2><ul className="grid gap-4">{p.requests.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3"><Link href={`/people/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3"><Avatar person={r} size={52} /><span className="min-w-0"><b className="font-semibold">{r.name}, {r.age}</b>{r.note && <span className="block text-mute">{r.note}</span>}</span></Link>
               <Button size="sm" disabled={full} loading={answer.isPending} onClick={() => answer.mutate({ user: r.id, yes: true })} aria-label={`Approve ${r.name}`}><Check className="size-4" />Approve</Button><Button size="sm" variant="ghost" onClick={() => answer.mutate({ user: r.id, yes: false })} aria-label={`Decline ${r.name}`}>Decline</Button></li>))}</ul>{full && <p className="mt-3 text-sm text-dim">The plan is full. Make the group bigger to let more people in.</p>}</section>}
         </div>
@@ -80,7 +81,7 @@ function Detail({ p }: { p: PlanDetail }) {
     </article>
   );
 }
-const Line = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => <div className="flex items-start gap-4"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-hot-soft text-hot-text [&_svg]:size-5">{icon}</span><div className="min-w-0 self-center">{children}</div></div>;
+const Line = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => <div className="flex items-start gap-3.5"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sunken text-ink [&_svg]:size-5">{icon}</span><div className="min-w-0 self-center">{children}</div></div>;
 function Invite({ p, onClose }: { p: PlanDetail; onClose: () => void }) {
   const { data } = useQuery({ queryKey: ["invites", p.id], queryFn: () => api().inviteSuggestions(p.id) });
   const invite = useAction((u: string) => api().inviteToPlan(p.id, u), { refresh: [["plan"], ["invites"]], done: "Invited" });

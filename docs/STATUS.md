@@ -34,4 +34,4 @@ The phone app bundles for iPhone and Android, and its native projects generate w
 - Chat is text only.
 - Plans made on a phone use the host's rough area for distance. The website lets the host place it on a map.
 - English only.
-- It has not been load tested.
+- Load tested with a million made-up people in a local database, not with a million people connected at once. See [SCALING.md](SCALING.md).

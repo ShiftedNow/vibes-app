@@ -27,7 +27,7 @@ export default function EditProfile() {
   }
   return (
     <form onSubmit={submit} noValidate className="mx-auto grid max-w-2xl gap-6">
-      <h1 className="text-6xl">Your profile</h1>
+      <h1 className="text-[clamp(1.875rem,3.6vw,2.5rem)]">Your profile</h1>
       <div className="panel grid gap-6 p-6">
         <PhotoPicker userId={me.id} name={f.display_name} path={me.photo_path} onChange={() => void qc.invalidateQueries({ queryKey: ["me"] })} />
         <Field label="First name" error={errors.display_name}>{(p) => <input {...p} className="field" maxLength={40} value={f.display_name} onChange={(e) => set("display_name", e.target.value)} />}</Field>
@@ -37,17 +37,17 @@ export default function EditProfile() {
           <Field label="Pronouns" error={errors.pronouns}>{(p) => <input {...p} className="field" maxLength={30} value={f.pronouns} onChange={(e) => set("pronouns", e.target.value)} />}</Field>
           <Field label="Gender" error={errors.gender} hint="Only you see this">{(p) => <input {...p} className="field" maxLength={40} value={f.gender} onChange={(e) => set("gender", e.target.value)} />}</Field></div>
       </div>
-      <div className="panel grid gap-5 p-6"><h2 className="text-3xl">Prompts</h2>{f.prompts.map((p, i) => (
+      <div className="panel grid gap-5 p-6"><h2 className="text-xl">Prompts</h2>{f.prompts.map((p, i) => (
         <div key={i} className="grid gap-2"><select aria-label={`Prompt ${i + 1}`} className="field font-semibold" value={p.question} onChange={(e) => set("prompts", f.prompts.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))}>{[...new Set([p.question, ...PROMPT_QUESTIONS])].map((q) => <option key={q}>{q}</option>)}</select>
           <input aria-label={`Answer ${i + 1}`} className="field" maxLength={160} placeholder="Leave empty to skip" value={p.answer} onChange={(e) => set("prompts", f.prompts.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))} /></div>))}</div>
       <div className="panel grid gap-6 p-6">
-        <div><h2 className="mb-3 text-3xl">Interests</h2><InterestPicker value={f.interests} onChange={(v) => set("interests", v)} /></div>
+        <div><h2 className="mb-3 text-xl">Interests</h2><InterestPicker value={f.interests} onChange={(v) => set("interests", v)} /></div>
         <Field label="Favourite activities" error={errors.favourite_activities} hint="Up to 8, with commas between them">{(p) => <input {...p} className="field" placeholder="Sunday markets, bouldering, pub quizzes" value={f.activities} onChange={(e) => set("activities", e.target.value)} />}</Field>
         <Part title="Here for" error={errors.connection_types}><Chips label="Here for" options={CONNECTION_TYPES} value={f.connection_types} onChange={(v) => set("connection_types", toggleIn(f.connection_types, v))} /></Part>
         <Part title="Social style"><Chips label="Social style" options={SOCIAL_STYLES} value={f.social_style} onChange={(v) => set("social_style", f.social_style === v ? null : v)} /></Part>
         <Part title="I prefer"><Chips label="Group size" options={GROUP_PREFERENCES} value={f.group_preference} onChange={(v) => set("group_preference", f.group_preference === v ? null : v)} /></Part>
       </div>
-      {errors.form && <p role="alert" className="rounded-2xl bg-hot-soft px-4 py-3 font-medium text-danger">{errors.form}</p>}
+      {errors.form && <p role="alert" className="rounded-xl bg-hot-soft px-4 py-3 font-medium text-danger">{errors.form}</p>}
       <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => router.push("/profile")}>Back</Button><Button type="submit" size="lg" loading={busy}>Save</Button></div>
     </form>
   );

@@ -32,7 +32,7 @@ export function PlanForm({ plan }: { plan?: PlanDetail }) {
   return (
     <Screen back title={plan ? "Edit your plan" : "Host a plan"}>
       <Card><Field label="What is the plan?" value={f.title} onChangeText={(v) => set("title", v)} maxLength={80} placeholder="Evening walk along the canal" error={errors.title} />
-        {!plan && <><T v="label">Vibe</T><Chips label="Vibe" options={(catalog?.categories ?? []).map((c) => ({ value: c.slug, label: c.name, emoji: c.emoji }))} value={f.category} onChange={(c) => set("category", c)} /></>}
+        {!plan && <><T v="label">Vibe</T><Chips label="Vibe" options={(catalog?.categories ?? []).map((c) => ({ value: c.slug, label: c.name, category: c.slug }))} value={f.category} onChange={(c) => set("category", c)} /></>}
         <Field label="Tell people more (optional)" value={f.description} onChangeText={(v) => set("description", v)} maxLength={1000} multiline placeholder="Easy pace, ending near a good pub" error={errors.description} /></Card>
       <Card><T v="h2">When</T><Row>{([["tonight", "Tonight"], ["tomorrow", "Tomorrow"], ["weekend", "This weekend"]] as const).map(([k, l]) => <Button key={k} small variant="outline" onPress={() => setStart(suggest(k))}>{l}</Button>)}</Row>
         <WhenField label="Starts" value={start} min={new Date()} onChange={setStart} error={errors.starts_at} />

@@ -10,7 +10,7 @@ This repository holds the whole product: a website, an iPhone and Android app, a
 | `apps/mobile` | Phone app: React Native with Expo, native screens (not a web view) |
 | `packages/shared` | Types, validation, backend calls, live updates, times and colours used by both |
 | `supabase` | Database, security rules, push sending, email templates, database tests |
-| `scripts` | Local settings and demo data |
+| `scripts` | Local settings, demo data and the load test |
 | `design/prototype.html` | The original prototype |
 
 ## Run it on your computer
@@ -46,5 +46,6 @@ For the phone app, see [docs/MOBILE.md](docs/MOBILE.md).
 - [Put it online](docs/SETUP.md): Supabase, Vercel, email, push, Google sign-in, moderators, launch checklist
 - [Phone app](docs/MOBILE.md): running on a phone, building, app stores
 - [How it is built](docs/ARCHITECTURE.md): structure, privacy, matching, decisions
+- [Growing to millions of people](docs/SCALING.md): measurements, what to buy and when, limits
 - [Tests](docs/TESTING.md): what is tested and how to run it
 - [Features and known limits](docs/STATUS.md)
